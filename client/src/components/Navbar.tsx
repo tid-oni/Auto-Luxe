@@ -1,0 +1,51 @@
+import { Link } from "wouter";
+import { motion } from "framer-motion";
+import { Menu, X } from "lucide-react";
+import { useState } from "react";
+
+export default function Navbar() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <nav className="fixed top-0 left-0 w-full z-40 px-6 py-6 flex justify-between items-center mix-blend-difference text-white">
+      <Link href="/" className="text-2xl font-display font-bold tracking-tighter hover:text-primary transition-colors cursor-hover">
+        LUSION<span className="text-primary">.</span>CARS
+      </Link>
+
+      <div className="hidden md:flex gap-12 font-medium tracking-wide text-sm">
+        {["FLEET", "EXPERIENCE", "LOCATIONS", "MEMBERSHIP"].map((item) => (
+          <a
+            key={item}
+            href="#"
+            className="relative group cursor-hover"
+          >
+            {item}
+            <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all group-hover:w-full" />
+          </a>
+        ))}
+      </div>
+
+      <button
+        className="md:hidden z-50 cursor-hover"
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        {isOpen ? <X /> : <Menu />}
+      </button>
+
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          className="absolute top-0 left-0 w-full h-screen bg-background flex flex-col items-center justify-center gap-8 text-2xl font-display z-40"
+        >
+          {["FLEET", "EXPERIENCE", "LOCATIONS", "MEMBERSHIP"].map((item) => (
+            <a key={item} href="#" className="hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>
+              {item}
+            </a>
+          ))}
+        </motion.div>
+      )}
+    </nav>
+  );
+}

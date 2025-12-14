@@ -1,0 +1,73 @@
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+import heroImage from "@assets/generated_images/dark_cinematic_matte_black_lamborghini_hero_shot.png";
+import ParticleField from "./3d/ParticleField";
+
+export default function Hero() {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
+  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.1]);
+
+  return (
+    <section ref={ref} className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-black">
+      {/* 3D Particle Field Background */}
+      <ParticleField />
+
+      <motion.div 
+        style={{ y, scale, opacity }}
+        className="absolute inset-0 z-0 mix-blend-lighten"
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/50 to-background z-10" />
+        <img 
+          src={heroImage} 
+          alt="Hero Car" 
+          className="w-full h-full object-cover opacity-80"
+        />
+      </motion.div>
+
+      <div className="relative z-10 text-center flex flex-col items-center pointer-events-none">
+        <motion.h1
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter mix-blend-overlay opacity-80 text-white"
+        >
+          CHOOSE
+        </motion.h1>
+        <motion.h1
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/0"
+        >
+          YOUR BEAST
+        </motion.h1>
+        
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1, duration: 1 }}
+          className="mt-8 text-sm md:text-base font-mono tracking-widest text-primary/80 uppercase"
+        >
+          Premium Exotic Car Rental
+        </motion.p>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.5, duration: 1 }}
+        className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+      >
+        <span className="text-[10px] tracking-widest uppercase opacity-50 text-white">Scroll to Explore</span>
+        <div className="w-[1px] h-12 bg-gradient-to-b from-primary to-transparent" />
+      </motion.div>
+    </section>
+  );
+}
