@@ -3,14 +3,17 @@ import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import Magnetic from "@/components/Magnetic";
+import ScrambleText from "@/components/ScrambleText";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <nav className="fixed top-0 left-0 w-full z-40 px-6 py-6 flex justify-between items-center mix-blend-difference text-white">
-      <Link href="/" className="text-2xl font-display font-bold tracking-tighter hover:text-primary transition-colors cursor-hover relative z-50">
-        LUSION<span className="text-primary">.</span>CARS
+      <Link href="/" className="text-2xl font-display font-bold tracking-tighter hover:text-primary transition-colors cursor-hover relative z-50 flex items-center gap-1">
+        <ScrambleText text="LUSION" hover={true} />
+        <span className="text-primary">.</span>
+        <ScrambleText text="CARS" hover={true} delay={0.2} />
       </Link>
 
       <div className="hidden md:flex gap-12 font-medium tracking-wide text-sm items-center">
@@ -24,7 +27,7 @@ export default function Navbar() {
                 document.getElementById(item.toLowerCase())?.scrollIntoView({ behavior: 'smooth' });
               }}
             >
-              {item}
+              <ScrambleText text={item} hover={true} />
               <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all group-hover:w-full" />
             </a>
           </Magnetic>

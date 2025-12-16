@@ -62,6 +62,13 @@ body {
   font-family: var(--font-sans);
   overflow-x: hidden;
   cursor: none; /* We will add a custom cursor */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: hsl(var(--primary));
+  color: white;
 }
 
 /* Custom Scrollbar */

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import ScrambleText from "@/components/ScrambleText";
 
 export default function Preloader() {
   const [loading, setLoading] = useState(true);
@@ -51,7 +52,7 @@ export default function Preloader() {
             transition={{ delay: 0.2 }}
           >
             <div className="w-2 h-2 bg-primary animate-pulse rounded-full" />
-            Initializing Lusion Engine
+            <ScrambleText text="Initializing Lusion Engine" hover={false} />
           </motion.div>
 
           {/* Background Grid */}

@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Mail, MapPin, Phone } from "lucide-react";
+import ScrambleText from "@/components/ScrambleText";
 
 export default function Contact() {
   return (
@@ -11,9 +12,11 @@ export default function Contact() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-4xl md:text-7xl font-display font-bold mb-8">GET IN TOUCH</h2>
+            <h2 className="text-4xl md:text-7xl font-display font-bold mb-8">
+              <ScrambleText text="GET IN TOUCH" hover={false} />
+            </h2>
             <p className="text-xl text-muted-foreground mb-12 max-w-md">
-              Ready to reserve your dream car? Our concierge team is available 24/7 to assist with your booking.
+              <ScrambleText text="Ready to reserve your dream car? Our concierge team is available 24/7 to assist with your booking." hover={false} delay={0.5} />
             </p>
 
             <div className="space-y-8 font-mono">
@@ -22,7 +25,9 @@ export default function Contact() {
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-sm text-muted-foreground uppercase tracking-widest mb-1">Call Us</div>
+                  <div className="text-sm text-muted-foreground uppercase tracking-widest mb-1">
+                    <ScrambleText text="Call Us" hover={true} />
+                  </div>
                   <div className="text-xl">+1 (888) 555-0123</div>
                 </div>
               </div>
@@ -32,7 +37,9 @@ export default function Contact() {
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-sm text-muted-foreground uppercase tracking-widest mb-1">Email Us</div>
+                  <div className="text-sm text-muted-foreground uppercase tracking-widest mb-1">
+                    <ScrambleText text="Email Us" hover={true} />
+                  </div>
                   <div className="text-xl">concierge@lusion.cars</div>
                 </div>
               </div>
@@ -42,7 +49,9 @@ export default function Contact() {
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-sm text-muted-foreground uppercase tracking-widest mb-1">Headquarters</div>
+                  <div className="text-sm text-muted-foreground uppercase tracking-widest mb-1">
+                    <ScrambleText text="Headquarters" hover={true} />
+                  </div>
                   <div className="text-xl">123 Luxury Lane, Beverly Hills, CA</div>
                 </div>
               </div>
@@ -83,7 +92,7 @@ export default function Contact() {
               </div>
 
               <button className="w-full bg-white text-black font-bold py-4 rounded-lg hover:bg-primary hover:text-white transition-all duration-300 cursor-hover">
-                SEND MESSAGE
+                <ScrambleText text="SEND MESSAGE" hover={true} />
               </button>
             </form>
           </motion.div>
