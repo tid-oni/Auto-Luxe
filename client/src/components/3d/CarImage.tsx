@@ -126,8 +126,22 @@ export function CarPlane({ src }: { src: string }) {
       texture.minFilter = THREE.LinearFilter;
       texture.magFilter = THREE.LinearFilter;
       texture.generateMipmaps = false;
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
     }
   }, [texture]);
+
+  const materialArgs = useMemo(() => ({
+    uniforms: {
+      uTime: { value: 0 },
+      uTexture: { value: new THREE.Texture() },
+      uHover: { value: 0 },
+      uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+      uResolution: { value: new THREE.Vector2(1, 1) }
+    },
+    vertexShader: CarShaderMaterial.vertexShader,
+    fragmentShader: CarShaderMaterial.fragmentShader
+  }), []);
 
   useFrame((state) => {
     if (meshRef.current) {
@@ -160,7 +174,7 @@ export function CarPlane({ src }: { src: string }) {
     >
       <planeGeometry args={[1, 1, 64, 64]} />
       <shaderMaterial
-        args={[CarShaderMaterial]}
+        args={[materialArgs]}
         uniforms-uTexture-value={texture}
         transparent
       />

@@ -99,6 +99,17 @@ export function TextPlane({ text }: { text: string }) {
   const [hovered, setHover] = useState(false);
   const { viewport } = useThree();
 
+  const materialArgs = useMemo(() => ({
+    uniforms: {
+      uTime: { value: 0 },
+      uTexture: { value: new THREE.Texture() },
+      uHover: { value: 0 },
+      uMouse: { value: new THREE.Vector2(0, 0) },
+    },
+    vertexShader: LiquidTextShader.vertexShader,
+    fragmentShader: LiquidTextShader.fragmentShader
+  }), []);
+
   useFrame((state) => {
     if (meshRef.current) {
       const material = meshRef.current.material as THREE.ShaderMaterial;
@@ -120,7 +131,7 @@ export function TextPlane({ text }: { text: string }) {
     >
       <planeGeometry args={[1, 1, 64, 64]} />
       <shaderMaterial 
-        args={[LiquidTextShader]} 
+        args={[materialArgs]} 
         transparent 
         side={THREE.DoubleSide}
       >
