@@ -33,14 +33,14 @@ export default function Performance() {
             {/* Layer 2: Black Mask with White Text (Multiply Blend) */}
             {/* mix-blend-mode: multiply will make the White text show the background, and Black bg stay black */}
             <div className="absolute inset-0 z-10 bg-black mix-blend-multiply flex items-center justify-center">
-               <h2 className="text-[12vw] leading-none font-display font-bold text-white tracking-tighter text-center">
+               <h2 className="text-[10vw] leading-none font-display font-bold text-white tracking-tighter text-center">
                  PERFORMANCE
                </h2>
             </div>
 
             {/* Layer 3: Outline Text Overlay */}
             <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
-              <h2 className="text-[12vw] leading-none font-display font-bold text-transparent tracking-tighter text-center"
+              <h2 className="text-[10vw] leading-none font-display font-bold text-transparent tracking-tighter text-center"
                   style={{ WebkitTextStroke: "1px rgba(255,255,255,0.3)" }}>
                  PERFORMANCE
               </h2>
