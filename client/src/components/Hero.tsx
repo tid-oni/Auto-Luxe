@@ -2,6 +2,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import heroImage from "@assets/generated_images/dark_cinematic_matte_black_lamborghini_hero_shot.png";
 import ParticleField from "./3d/ParticleField";
+import FluidImage from "./3d/FluidImage";
 import Magnetic from "@/components/Magnetic";
 import RevealText from "@/components/RevealText";
 
@@ -25,15 +26,11 @@ export default function Hero() {
         style={{ y, scale, opacity }}
         className="absolute inset-0 z-0 mix-blend-lighten"
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/50 to-background z-10" />
-        <img 
-          src={heroImage} 
-          alt="Hero Car" 
-          className="w-full h-full object-cover opacity-80"
-        />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/20 to-background z-10" />
+        <FluidImage src={heroImage} scale={[16, 10, 1]} />
       </motion.div>
 
-      <div className="relative z-10 text-center flex flex-col items-center pointer-events-none">
+      <div className="relative z-10 text-center flex flex-col items-center pointer-events-none mix-blend-difference">
         <motion.div
            initial={{ y: 100, opacity: 0 }}
            animate={{ y: 0, opacity: 1 }}
@@ -41,7 +38,7 @@ export default function Hero() {
         >
           <RevealText 
             text="CHOOSE" 
-            className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter mix-blend-overlay opacity-80 text-white justify-center"
+            className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter text-white justify-center"
           />
         </motion.div>
         
@@ -54,6 +51,7 @@ export default function Hero() {
             text="YOUR BEAST" 
             className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/0 justify-center"
             delay={0.2}
+            char={true}
           />
         </motion.div>
         
@@ -61,7 +59,7 @@ export default function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1, duration: 1 }}
-          className="mt-8 text-sm md:text-base font-mono tracking-widest text-primary/80 uppercase"
+          className="mt-8 text-sm md:text-base font-mono tracking-widest text-primary uppercase"
         >
           Premium Exotic Car Rental
         </motion.p>
@@ -73,7 +71,7 @@ export default function Hero() {
           animate={{ opacity: 1 }}
           transition={{ delay: 1.5, duration: 1 }}
           onClick={() => document.getElementById('fleet')?.scrollIntoView({ behavior: 'smooth' })}
-          className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-hover pointer-events-auto"
+          className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-hover pointer-events-auto z-20"
         >
           <span className="text-[10px] tracking-widest uppercase opacity-50 text-white">Scroll to Explore</span>
           <div className="w-[1px] h-12 bg-gradient-to-b from-primary to-transparent" />

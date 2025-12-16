@@ -2,30 +2,32 @@ import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import Magnetic from "@/components/Magnetic";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <nav className="fixed top-0 left-0 w-full z-40 px-6 py-6 flex justify-between items-center mix-blend-difference text-white">
-      <Link href="/" className="text-2xl font-display font-bold tracking-tighter hover:text-primary transition-colors cursor-hover">
+      <Link href="/" className="text-2xl font-display font-bold tracking-tighter hover:text-primary transition-colors cursor-hover relative z-50">
         LUSION<span className="text-primary">.</span>CARS
       </Link>
 
-      <div className="hidden md:flex gap-12 font-medium tracking-wide text-sm">
+      <div className="hidden md:flex gap-12 font-medium tracking-wide text-sm items-center">
         {["FLEET", "EXPERIENCE", "ABOUT", "CONTACT"].map((item) => (
-          <a
-            key={item}
-            href={`#${item.toLowerCase()}`}
-            className="relative group cursor-hover scroll-smooth"
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById(item.toLowerCase())?.scrollIntoView({ behavior: 'smooth' });
-            }}
-          >
-            {item}
-            <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all group-hover:w-full" />
-          </a>
+          <Magnetic key={item}>
+            <a
+              href={`#${item.toLowerCase()}`}
+              className="relative group cursor-hover scroll-smooth block py-2 px-1"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById(item.toLowerCase())?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              {item}
+              <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all group-hover:w-full" />
+            </a>
+          </Magnetic>
         ))}
       </div>
 

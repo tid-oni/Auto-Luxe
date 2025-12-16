@@ -1,13 +1,35 @@
 import { motion, Variants } from "framer-motion";
 
-export default function RevealText({ text, className = "", delay = 0, as: Component = "div" }: { text: string, className?: string, delay?: number, as?: any }) {
-  const words = text.split(" ");
+export default function RevealText({ 
+  text, 
+  className = "", 
+  delay = 0, 
+  as: Component = "div",
+  char = false
+}: { 
+  text: string, 
+  className?: string, 
+  delay?: number, 
+  as?: any,
+  char?: boolean
+}) {
+  
+  // Split by words or characters based on prop
+  const items = char ? text.split("") : text.split(" ");
+  
+  // Handle space for char splitting (preserve spaces)
+  const renderItems = char 
+    ? items.map(item => item === " " ? "\u00A0" : item) 
+    : items;
 
   const container: Variants = {
     hidden: { opacity: 0 },
     visible: (i: number = 1) => ({
       opacity: 1,
-      transition: { staggerChildren: 0.12, delayChildren: 0.04 * i + delay },
+      transition: { 
+        staggerChildren: char ? 0.03 : 0.12, 
+        delayChildren: 0.04 * i + delay 
+      },
     }),
   };
 
@@ -15,6 +37,7 @@ export default function RevealText({ text, className = "", delay = 0, as: Compon
     visible: {
       opacity: 1,
       y: 0,
+      rotateX: 0,
       transition: {
         type: "spring",
         damping: 12,
@@ -24,6 +47,7 @@ export default function RevealText({ text, className = "", delay = 0, as: Compon
     hidden: {
       opacity: 0,
       y: 20,
+      rotateX: char ? 90 : 0,
       transition: {
         type: "spring",
         damping: 12,
@@ -41,9 +65,17 @@ export default function RevealText({ text, className = "", delay = 0, as: Compon
       viewport={{ once: true }}
       className={className}
     >
-      {words.map((word: string, index: number) => (
-        <motion.span variants={child} style={{ marginRight: "0.25em" }} key={index}>
-          {word}
+      {renderItems.map((item: string, index: number) => (
+        <motion.span 
+          variants={child} 
+          style={{ 
+            marginRight: char ? "0" : "0.25em",
+            display: "inline-block",
+            transformStyle: "preserve-3d" 
+          }} 
+          key={index}
+        >
+          {item}
         </motion.span>
       ))}
     </Component>

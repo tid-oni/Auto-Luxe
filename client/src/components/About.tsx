@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "wouter";
-import DistortedImage from "./3d/DistortedImage";
+import FluidImage from "./3d/FluidImage";
 import Magnetic from "@/components/Magnetic";
 import RevealText from "@/components/RevealText";
 
@@ -14,7 +14,7 @@ export default function About() {
           viewport={{ once: true }}
           className="flex-1 relative h-[600px] w-full"
         >
-          <DistortedImage src="https://images.unsplash.com/photo-1542282088-fe8426682b8f?q=80&w=1000&auto=format&fit=crop" />
+          <FluidImage src="https://images.unsplash.com/photo-1542282088-fe8426682b8f?q=80&w=1000&auto=format&fit=crop" />
           
           <div className="absolute -bottom-8 -right-8 w-64 h-64 bg-secondary p-8 border border-white/10 hidden md:flex flex-col justify-center backdrop-blur-md bg-opacity-80">
             <div className="text-4xl font-display font-bold text-primary mb-2">10+</div>
