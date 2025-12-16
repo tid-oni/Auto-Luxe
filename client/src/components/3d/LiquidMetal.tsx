@@ -60,25 +60,25 @@ const fragmentShader = `
     // Iridescence
     float iridescent = sin(noise2 * 10.0 + uTime);
     
-    // Spectral colors - Matching the reference image
-    vec3 c1 = vec3(0.05, 0.0, 0.1); // Deep Violet/Black Base
-    vec3 c2 = vec3(1.0, 0.0, 0.8); // Hot Pink/Magenta
-    vec3 c3 = vec3(0.0, 0.6, 1.0); // Electric Blue/Cyan
-    vec3 c4 = vec3(1.0, 0.6, 0.1); // Glowing Gold/Orange
+    // Spectral colors - Flame Gradient
+    vec3 c1 = vec3(0.05, 0.0, 0.1); // Deep Purple/Black Base (for contrast)
+    vec3 c2 = vec3(1.0, 0.3, 0.0); // Vibrant Orange/Red
+    vec3 c3 = vec3(0.0, 0.5, 1.0); // Electric Blue (Hot flame core)
+    vec3 c4 = vec3(1.0, 0.8, 0.2); // Glowing Yellow/Gold
     
     // Fluid mixing based on noise
     // Create base dark flow
     color = c1;
     
-    // Mix in the hot pink/magenta on ridges
+    // Mix in the orange/red on ridges
     float ridge = smoothstep(0.4, 0.7, noise1 * 0.5 + 0.5);
-    color = mix(color, c2, ridge * 0.8);
+    color = mix(color, c2, ridge * 0.9);
     
-    // Mix in electric blue/cyan on secondary flows
+    // Mix in electric blue on secondary flows (hottest part)
     float flow = smoothstep(0.3, 0.6, noise2 * 0.5 + 0.5);
-    color = mix(color, c3, flow * 0.7);
+    color = mix(color, c3, flow * 0.6);
     
-    // Add sharp chrome ripples with Gold/Orange highlights
+    // Add sharp chrome ripples with Yellow/Gold highlights
     float ripple = sin(noise2 * 20.0 + uTime * 1.5);
     float highlight = smoothstep(0.85, 0.95, ripple);
     
@@ -90,8 +90,8 @@ const fragmentShader = `
     ) * 0.5 + 0.5;
     
     // Combine elements
-    color += c4 * highlight; // Sharp Gold/Orange highlights
-    color += rainbow * 0.2 * flow; // Subtle rainbow sheen
+    color += c4 * highlight; // Sharp Yellow/Gold highlights
+    color += rainbow * 0.1 * flow; // Subtle rainbow sheen
     
     // Liquid distortion highlights
     float dist = length(uv - 0.5);
