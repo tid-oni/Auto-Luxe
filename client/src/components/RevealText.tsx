@@ -1,4 +1,13 @@
-import { motion, Variants } from "framer-motion";
+import { motion, Variants, HTMLMotionProps } from "framer-motion";
+import { ElementType } from "react";
+
+interface RevealTextProps {
+  text: string;
+  className?: string;
+  delay?: number;
+  as?: ElementType;
+  char?: boolean;
+}
 
 export default function RevealText({ 
   text, 
@@ -6,13 +15,7 @@ export default function RevealText({
   delay = 0, 
   as: Component = "div",
   char = false
-}: { 
-  text: string, 
-  className?: string, 
-  delay?: number, 
-  as?: any,
-  char?: boolean
-}) {
+}: RevealTextProps) {
   
   // Split by words or characters based on prop
   const items = char ? text.split("") : text.split(" ");
@@ -56,8 +59,11 @@ export default function RevealText({
     },
   };
 
+  // Dynamically create a motion component
+  const MotionComponent = motion.create(Component as any);
+
   return (
-    <Component
+    <MotionComponent
       style={{ overflow: "hidden", display: "flex", flexWrap: "wrap" }}
       variants={container}
       initial="hidden"
@@ -78,6 +84,6 @@ export default function RevealText({
           {item}
         </motion.span>
       ))}
-    </Component>
+    </MotionComponent>
   );
 }
