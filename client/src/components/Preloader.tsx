@@ -14,14 +14,17 @@ export default function Preloader() {
       setCount((prev) => {
         if (prev >= 100) {
           clearInterval(timer);
-          setTimeout(() => setLoading(false), 500);
+          // Small delay before removing the preloader
+          setTimeout(() => setLoading(false), 200); 
           return 100;
         }
         return prev + 1;
       });
     }, interval);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+    };
   }, []);
 
   return (
