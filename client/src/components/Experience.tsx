@@ -93,7 +93,7 @@ export default function Experience() {
                     initial={{ y: 100, rotateX: 20 }}
                     whileInView={{ y: 0, rotateX: 0 }}
                     transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                    className="text-6xl md:text-8xl xl:text-9xl font-display font-bold leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-white via-white/80 to-white/20"
+                    className="text-6xl md:text-8xl xl:text-8xl 2xl:text-9xl font-display font-bold leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-white via-white/80 to-white/20"
                   >
                     EXPERIENCE
                   </motion.h2>
