@@ -68,7 +68,7 @@ const fragmentShader = `
     
     // Fluid mixing based on noise
     // Create base dark flow
-    vec3 color = c1;
+    color = c1;
     
     // Mix in the hot pink/magenta on ridges
     float ridge = smoothstep(0.4, 0.7, noise1 * 0.5 + 0.5);
