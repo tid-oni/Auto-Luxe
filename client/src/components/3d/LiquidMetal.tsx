@@ -60,41 +60,45 @@ const fragmentShader = `
     // Iridescence
     float iridescent = sin(noise2 * 10.0 + uTime);
     
-    // Spectral colors - Dark Chrome Palette
-    vec3 c1 = vec3(0.1, 0.0, 0.2); // Deep Purple/Black base
-    vec3 c2 = vec3(1.0, 0.3, 0.0); // Vibrant Orange/Red
-    vec3 c3 = vec3(0.0, 0.5, 1.0); // Electric Blue
-    vec3 c4 = vec3(0.0, 1.0, 0.8); // Cyan highlight
+    // Spectral colors - Matching the reference image
+    vec3 c1 = vec3(0.05, 0.0, 0.1); // Deep Violet/Black Base
+    vec3 c2 = vec3(1.0, 0.0, 0.8); // Hot Pink/Magenta
+    vec3 c3 = vec3(0.0, 0.6, 1.0); // Electric Blue/Cyan
+    vec3 c4 = vec3(1.0, 0.6, 0.1); // Glowing Gold/Orange
     
     // Fluid mixing based on noise
-    // Mix base dark color with orange based on primary flow
-    color = mix(c1, c2, smoothstep(0.3, 0.8, noise1 * 0.5 + 0.5));
+    // Create base dark flow
+    vec3 color = c1;
     
-    // Mix in the blue/cyan elements using secondary noise flow
-    float flow = smoothstep(0.4, 0.6, noise2 * 0.5 + 0.5);
+    // Mix in the hot pink/magenta on ridges
+    float ridge = smoothstep(0.4, 0.7, noise1 * 0.5 + 0.5);
+    color = mix(color, c2, ridge * 0.8);
+    
+    // Mix in electric blue/cyan on secondary flows
+    float flow = smoothstep(0.3, 0.6, noise2 * 0.5 + 0.5);
     color = mix(color, c3, flow * 0.7);
     
-    // Add sharp chrome ripples
-    float ripple = sin(noise2 * 15.0 + uTime * 2.0);
-    float highlight = smoothstep(0.9, 0.95, ripple);
+    // Add sharp chrome ripples with Gold/Orange highlights
+    float ripple = sin(noise2 * 20.0 + uTime * 1.5);
+    float highlight = smoothstep(0.85, 0.95, ripple);
     
-    // Add iridescent fringes around the ripples
+    // Add iridescent fringes
     vec3 rainbow = vec3(
-      sin(noise1 * 10.0 + uTime),
-      sin(noise1 * 10.0 + uTime + 2.0),
-      sin(noise1 * 10.0 + uTime + 4.0)
+      sin(noise1 * 8.0 + uTime),
+      sin(noise1 * 8.0 + uTime + 2.0),
+      sin(noise1 * 8.0 + uTime + 4.0)
     ) * 0.5 + 0.5;
     
     // Combine elements
-    color += c4 * highlight; // Sharp cyan highlights
-    color += rainbow * 0.15 * flow; // Subtle rainbow in the blue areas
+    color += c4 * highlight; // Sharp Gold/Orange highlights
+    color += rainbow * 0.2 * flow; // Subtle rainbow sheen
     
     // Liquid distortion highlights
     float dist = length(uv - 0.5);
-    color += vec3(0.1) * (1.0 - dist); // Vignette
+    color += vec3(0.05) * (1.0 - dist); // Subtle vignette
     
     // Metallic contrast
-    color = pow(color, vec3(1.2)); // Increase contrast
+    color = pow(color, vec3(1.3)); // High contrast for shiny look
 
     gl_FragColor = vec4(color, 1.0);
   }
