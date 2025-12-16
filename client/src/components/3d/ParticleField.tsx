@@ -8,7 +8,7 @@ export default function ParticleField(props: any) {
   const ref = useRef<any>(null);
   
   // Create the buffer once
-  const sphere = random.inSphere(new Float32Array(5000), { radius: 3 });
+  const sphere = random.inSphere(new Float32Array(5000), { radius: 1.5 });
 
   useFrame((state, delta) => {
     if (ref.current) {
@@ -22,11 +22,10 @@ export default function ParticleField(props: any) {
       <Points ref={ref} positions={sphere} stride={3} frustumCulled={false} {...props}>
         <PointMaterial
           transparent
-          color="#ffffff"
-          size={0.01}
+          color="#7c3aed"
+          size={0.002}
           sizeAttenuation={true}
           depthWrite={false}
-          opacity={0.4}
         />
       </Points>
     </group>
