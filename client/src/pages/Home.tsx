@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import CarShowcase from "@/components/CarShowcase";
 import Experience from "@/components/Experience";
+import Awards from "@/components/Awards";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 import CustomCursor from "@/components/CustomCursor";
@@ -29,6 +30,7 @@ export default function Home() {
           <MarqueeText text="PERFORMANCE • LUXURY • VELOCITY • PRECISION" />
           <CarShowcase />
           <Experience />
+          <Awards />
           <About />
           
           <section className="h-[50vh] flex items-center justify-center bg-secondary relative overflow-hidden">
