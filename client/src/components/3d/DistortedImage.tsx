@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo } from "react";
+import { useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useTexture, Image as DreiImage } from "@react-three/drei";
 import * as THREE from "three";
@@ -54,16 +54,6 @@ function ImagePlane({ src }: { src: string }) {
   const texture = useTexture(src);
   const [hovered, setHover] = useState(false);
   
-  const materialArgs = useMemo(() => ({ // Create fresh uniforms for each instance
-    uniforms: {
-      uTime: { value: 0 },
-      uTexture: { value: new THREE.Texture() },
-      uHover: { value: 0 },
-    },
-    vertexShader: WaveShaderMaterial.vertexShader,
-    fragmentShader: WaveShaderMaterial.fragmentShader
-  }), []);
-
   useFrame((state) => {
     if (meshRef.current) {
       const material = meshRef.current.material as THREE.ShaderMaterial;
@@ -85,7 +75,7 @@ function ImagePlane({ src }: { src: string }) {
     >
       <planeGeometry args={[1, 1, 32, 32]} />
       <shaderMaterial
-        args={[materialArgs]}
+        args={[WaveShaderMaterial]}
         uniforms-uTexture-value={texture}
         transparent
       />
