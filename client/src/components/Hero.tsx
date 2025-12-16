@@ -24,10 +24,10 @@ export default function Hero() {
 
       <motion.div 
         style={{ y, scale, opacity }}
-        className="absolute inset-0 z-0 mix-blend-lighten"
+        className="absolute inset-0 z-0"
       >
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/20 to-background z-10" />
-        <FluidImage src={heroImage} scale={[16, 10, 1]} />
+        <FluidImage src={heroImage} />
       </motion.div>
 
       <div className="relative z-10 text-center flex flex-col items-center pointer-events-none mix-blend-difference">

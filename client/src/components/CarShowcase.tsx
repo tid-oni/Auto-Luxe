@@ -10,14 +10,6 @@ import RevealText from "@/components/RevealText";
 
 const cars = [
   {
-    id: 1,
-    name: "PORSCHE 911 GT3",
-    price: "$1,200/day",
-    specs: ["3.2s 0-60", "502 HP", "318 KM/H"],
-    image: porscheImg,
-    accent: "border-white/20",
-  },
-  {
     id: 2,
     name: "FERRARI F8 TRIBUTO",
     price: "$1,800/day",
