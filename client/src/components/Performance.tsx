@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import LiquidMetal from "@/components/3d/LiquidMetal";
 import RevealText from "@/components/RevealText";
 
-export default function Awards() {
+export default function Performance() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -33,16 +33,16 @@ export default function Awards() {
             {/* Layer 2: Black Mask with White Text (Multiply Blend) */}
             {/* mix-blend-mode: multiply will make the White text show the background, and Black bg stay black */}
             <div className="absolute inset-0 z-10 bg-black mix-blend-multiply flex items-center justify-center">
-               <h2 className="text-[15vw] leading-none font-display font-bold text-white tracking-tighter text-center">
-                 AWARDS
+               <h2 className="text-[12vw] leading-none font-display font-bold text-white tracking-tighter text-center">
+                 PERFORMANCE
                </h2>
             </div>
 
             {/* Layer 3: Outline Text Overlay */}
             <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
-              <h2 className="text-[15vw] leading-none font-display font-bold text-transparent tracking-tighter text-center"
+              <h2 className="text-[12vw] leading-none font-display font-bold text-transparent tracking-tighter text-center"
                   style={{ WebkitTextStroke: "1px rgba(255,255,255,0.3)" }}>
-                 AWARDS
+                 PERFORMANCE
               </h2>
             </div>
 
@@ -50,10 +50,10 @@ export default function Awards() {
 
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-center max-w-5xl mx-auto w-full">
              {[
-               { year: "2024", title: "SITE OF THE DAY", org: "AWWWARDS" },
-               { year: "2024", title: "BEST UI DESIGN", org: "CSS DESIGN AWARDS" },
-               { year: "2024", title: "DEVELOPER AWARD", org: "FWA" }
-             ].map((award, i) => (
+               { value: "< 2.8s", title: "0-60 MPH", desc: "ACCELERATION" },
+               { value: "210+", title: "TOP SPEED", desc: "MILES PER HOUR" },
+               { value: "800+", title: "HORSEPOWER", desc: "PURE POWER" }
+             ].map((stat, i) => (
                <motion.div 
                  key={i}
                  initial={{ opacity: 0, y: 20 }}
@@ -61,9 +61,9 @@ export default function Awards() {
                  transition={{ delay: 0.2 + (i * 0.1), duration: 0.8 }}
                  className="flex flex-col items-center gap-2 group"
                >
-                 <span className="text-primary font-mono text-sm tracking-widest">{award.year}</span>
-                 <h3 className="text-2xl md:text-3xl font-bold text-white group-hover:text-primary transition-colors duration-300">{award.title}</h3>
-                 <span className="text-white/40 text-sm font-mono tracking-widest">{award.org}</span>
+                 <span className="text-primary font-mono text-sm tracking-widest">{stat.desc}</span>
+                 <h3 className="text-4xl md:text-5xl font-bold text-white group-hover:text-primary transition-colors duration-300 font-display">{stat.value}</h3>
+                 <span className="text-white/40 text-sm font-mono tracking-widest">{stat.title}</span>
                </motion.div>
              ))}
           </div>
