@@ -24,7 +24,7 @@ export default function Hero() {
 
       <motion.div 
         style={{ y, scale, opacity }}
-        className="absolute inset-0 z-0"
+        className="absolute inset-0 z-0 mix-blend-screen"
       >
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/20 to-background z-10" />
         <FluidImage src={heroImage} />
