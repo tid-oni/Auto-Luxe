@@ -9,9 +9,11 @@ export default function Navbar() {
 
   return (
     <nav className="fixed top-0 left-0 w-full z-40 px-6 py-6 flex justify-between items-center mix-blend-difference text-white">
-      <Link href="/" className="text-2xl font-display font-bold tracking-tighter hover:text-primary transition-colors cursor-hover relative z-50">
-        LUSION<span className="text-primary">.</span>CARS
-      </Link>
+      <Magnetic>
+        <Link href="/" className="text-2xl font-display font-bold tracking-tighter hover:text-primary transition-colors cursor-hover relative z-50 block">
+          LUSION<span className="text-primary">.</span>CARS
+        </Link>
+      </Magnetic>
 
       <div className="hidden md:flex gap-12 font-medium tracking-wide text-sm items-center">
         {["FLEET", "EXPERIENCE", "ABOUT", "CONTACT"].map((item) => (
@@ -31,12 +33,14 @@ export default function Navbar() {
         ))}
       </div>
 
-      <button
-        className="md:hidden z-50 cursor-hover"
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        {isOpen ? <X /> : <Menu />}
-      </button>
+      <Magnetic>
+        <button
+          className="md:hidden z-50 cursor-hover p-2"
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          {isOpen ? <X /> : <Menu />}
+        </button>
+      </Magnetic>
 
       {isOpen && (
         <motion.div

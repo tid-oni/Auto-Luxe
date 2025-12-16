@@ -11,6 +11,7 @@ import Noise from "@/components/Noise";
 import Magnetic from "@/components/Magnetic";
 import Preloader from "@/components/Preloader";
 import ScrollProgress from "@/components/ScrollProgress";
+import RevealText from "@/components/RevealText";
 import { motion } from "framer-motion";
 
 export default function Home() {
@@ -33,14 +34,10 @@ export default function Home() {
           <section className="h-[50vh] flex items-center justify-center bg-secondary relative overflow-hidden">
             <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
             <div className="text-center z-10 px-4">
-              <motion.h2 
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="text-4xl md:text-8xl font-display font-bold mb-8"
-              >
-                READY TO DRIVE?
-              </motion.h2>
+              <RevealText 
+                text="READY TO DRIVE?" 
+                className="text-4xl md:text-8xl font-display font-bold mb-8 justify-center"
+              />
               <Magnetic>
                 <button 
                   onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
@@ -64,9 +61,15 @@ export default function Home() {
                 </p>
               </div>
               <div className="flex gap-8 text-sm text-muted-foreground">
-                <a href="#" className="hover:text-primary transition-colors cursor-hover">Instagram</a>
-                <a href="#" className="hover:text-primary transition-colors cursor-hover">Twitter</a>
-                <a href="#" className="hover:text-primary transition-colors cursor-hover">LinkedIn</a>
+                <Magnetic>
+                  <a href="#" className="hover:text-primary transition-colors cursor-hover block p-2">Instagram</a>
+                </Magnetic>
+                <Magnetic>
+                  <a href="#" className="hover:text-primary transition-colors cursor-hover block p-2">Twitter</a>
+                </Magnetic>
+                <Magnetic>
+                  <a href="#" className="hover:text-primary transition-colors cursor-hover block p-2">LinkedIn</a>
+                </Magnetic>
               </div>
               <div className="text-xs text-muted-foreground/50">
                 © 2024 LUSION CARS. ALL RIGHTS RESERVED.

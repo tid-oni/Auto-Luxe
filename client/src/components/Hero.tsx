@@ -42,6 +42,7 @@ export default function Hero() {
           <RevealText 
             text="CHOOSE" 
             className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter text-white justify-center"
+            char={true}
           />
         </motion.div>
         
@@ -54,6 +55,7 @@ export default function Hero() {
             text="YOUR BEAST" 
             className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/0 justify-center"
             delay={0.2}
+            char={true}
           />
         </motion.div>
         
