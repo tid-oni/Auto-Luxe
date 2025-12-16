@@ -3,7 +3,6 @@ import { Link } from "wouter";
 import DistortedImage from "./3d/DistortedImage";
 import Magnetic from "@/components/Magnetic";
 import RevealText from "@/components/RevealText";
-import ScrambleText from "@/components/ScrambleText";
 
 export default function About() {
   return (
@@ -18,12 +17,8 @@ export default function About() {
           <DistortedImage src="https://images.unsplash.com/photo-1542282088-fe8426682b8f?q=80&w=1000&auto=format&fit=crop" />
           
           <div className="absolute -bottom-8 -right-8 w-64 h-64 bg-secondary p-8 border border-white/10 hidden md:flex flex-col justify-center backdrop-blur-md bg-opacity-80">
-            <div className="text-4xl font-display font-bold text-primary mb-2">
-              <ScrambleText text="10+" hover={true} />
-            </div>
-            <div className="text-sm font-mono uppercase tracking-widest text-muted-foreground">
-              <ScrambleText text="Years of Excellence" hover={true} delay={0.5} />
-            </div>
+            <div className="text-4xl font-display font-bold text-primary mb-2">10+</div>
+            <div className="text-sm font-mono uppercase tracking-widest text-muted-foreground">Years of Excellence</div>
           </div>
         </motion.div>
 
@@ -40,10 +35,10 @@ export default function About() {
           />
           
           <p className="text-lg text-muted-foreground leading-relaxed">
-            <ScrambleText text="Lusion Cars wasn't founded to just rent cars. We were founded to provide access to automotive art. Our fleet is curated not by price, but by emotion." hover={false} delay={0.5} />
+            Lusion Cars wasn't founded to just rent cars. We were founded to provide access to automotive art. Our fleet is curated not by price, but by emotion.
           </p>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            <ScrambleText text="From the raw mechanical feel of a Porsche GT3 to the refined grand touring of a Bentley, every vehicle in our collection tells a story. We invite you to be part of the next chapter." hover={false} delay={1.5} />
+            From the raw mechanical feel of a Porsche GT3 to the refined grand touring of a Bentley, every vehicle in our collection tells a story. We invite you to be part of the next chapter.
           </p>
           
           <div className="pt-8">
@@ -52,7 +47,7 @@ export default function About() {
                 onClick={() => document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' })}
                 className="px-8 py-4 border border-white/20 rounded-full hover:bg-white hover:text-black transition-all duration-300 font-bold tracking-wide cursor-hover group relative overflow-hidden"
               >
-                <span className="relative z-10"><ScrambleText text="OUR PHILOSOPHY" hover={true} /></span>
+                <span className="relative z-10">OUR PHILOSOPHY</span>
                 <div className="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-0" />
               </button>
             </Magnetic>

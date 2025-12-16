@@ -6,8 +6,6 @@ import audiImg from "@assets/generated_images/black_audi_r8_side_profile_dark_ba
 import mclarenImg from "@assets/generated_images/blue_mclaren_720s_side_profile_dark_background.png";
 import lamboImg from "@assets/generated_images/orange_lamborghini_huracan_side_profile_dark_background.png";
 import RevealText from "@/components/RevealText";
-import ScrambleText from "@/components/ScrambleText";
-import DistortedImage from "@/components/3d/DistortedImage";
 
 const cars = [
   {
@@ -73,11 +71,11 @@ export default function CarShowcase() {
           <div>
             <RevealText text="THE FLEET" className="text-4xl md:text-7xl font-display font-bold mb-4" />
             <p className="text-muted-foreground max-w-md">
-              <ScrambleText text="Meticulously maintained. Delivered to your door. The finest engineering on the planet, at your fingertips." hover={false} delay={0.5} />
+              Meticulously maintained. Delivered to your door. The finest engineering on the planet, at your fingertips.
             </p>
           </div>
-          <button className="hidden md:block px-8 py-4 border border-white/10 hover:bg-white hover:text-black transition-all duration-300 rounded-full font-medium tracking-wide cursor-hover group">
-            <ScrambleText text="VIEW ALL MODELS" hover={true} />
+          <button className="hidden md:block px-8 py-4 border border-white/10 hover:bg-white hover:text-black transition-all duration-300 rounded-full font-medium tracking-wide cursor-hover">
+            VIEW ALL MODELS
           </button>
         </motion.div>
 
@@ -93,22 +91,24 @@ export default function CarShowcase() {
                 index % 2 === 1 ? "md:flex-row-reverse" : ""
               }`}
             >
-              <div className="flex-1 w-full relative group cursor-hover h-[300px] md:h-[400px]">
+              <div className="flex-1 w-full relative group cursor-hover">
                 <div className={`absolute inset-0 border border-t-0 border-l-0 ${car.accent} translate-x-4 translate-y-4 transition-transform group-hover:translate-x-2 group-hover:translate-y-2`} />
-                <div className="relative overflow-hidden w-full h-full bg-secondary/20">
-                  <DistortedImage src={car.image} />
+                <div className="relative overflow-hidden aspect-[16/9] bg-secondary/20">
+                  <motion.img
+                    whileHover={{ scale: 1.05 }}
+                    transition={{ duration: 0.6 }}
+                    src={car.image}
+                    alt={car.name}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               </div>
 
               <div className="flex-1 space-y-8">
-                <h3 className="text-3xl md:text-5xl font-display font-bold">
-                  <ScrambleText text={car.name} hover={true} />
-                </h3>
+                <h3 className="text-3xl md:text-5xl font-display font-bold">{car.name}</h3>
                 <div className="flex gap-8 text-sm font-mono text-muted-foreground">
                   {car.specs.map((spec) => (
-                    <span key={spec} className="border-b border-primary/30 pb-1">
-                      <ScrambleText text={spec} hover={true} />
-                    </span>
+                    <span key={spec} className="border-b border-primary/30 pb-1">{spec}</span>
                   ))}
                 </div>
                 <div className="flex items-center justify-between border-t border-white/10 pt-8">

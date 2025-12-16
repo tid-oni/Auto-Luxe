@@ -2,10 +2,8 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import heroImage from "@assets/generated_images/dark_cinematic_matte_black_lamborghini_hero_shot.png";
 import ParticleField from "./3d/ParticleField";
-import LiquidChrome from "./3d/LiquidChrome";
 import Magnetic from "@/components/Magnetic";
 import RevealText from "@/components/RevealText";
-import ScrambleText from "@/components/ScrambleText";
 
 export default function Hero() {
   const ref = useRef(null);
@@ -20,9 +18,8 @@ export default function Hero() {
 
   return (
     <section ref={ref} className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-black">
-      {/* 3D Backgrounds */}
+      {/* 3D Particle Field Background */}
       <ParticleField />
-      <LiquidChrome />
 
       <motion.div 
         style={{ y, scale, opacity }}
@@ -66,7 +63,7 @@ export default function Hero() {
           transition={{ delay: 1, duration: 1 }}
           className="mt-8 text-sm md:text-base font-mono tracking-widest text-primary uppercase"
         >
-          <ScrambleText text="Premium Exotic Car Rental" hover={false} delay={1} />
+          Premium Exotic Car Rental
         </motion.p>
       </div>
 
