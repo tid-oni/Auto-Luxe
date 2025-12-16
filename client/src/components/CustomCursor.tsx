@@ -54,7 +54,7 @@ export default function CustomCursor() {
         }}
       />
       <motion.div
-        className="cursor-outline fixed top-0 left-0 border border-primary/50 rounded-full pointer-events-none z-50 mix-blend-difference"
+        className="cursor-outline fixed top-0 left-0 border border-white/20 rounded-full pointer-events-none z-50 backdrop-blur-[2px]"
         style={{
           x: cursorXSpring,
           y: cursorYSpring,
@@ -62,9 +62,10 @@ export default function CustomCursor() {
           translateY: "-50%",
         }}
         animate={{
-          width: isHovered ? 64 : 40,
-          height: isHovered ? 64 : 40,
-          backgroundColor: isHovered ? "rgba(124, 58, 237, 0.1)" : "transparent",
+          width: isHovered ? 80 : 40,
+          height: isHovered ? 80 : 40,
+          backgroundColor: isHovered ? "rgba(255, 255, 255, 0.05)" : "transparent",
+          backdropFilter: isHovered ? "blur(4px)" : "blur(0px)",
         }}
         transition={{
           type: "spring",
