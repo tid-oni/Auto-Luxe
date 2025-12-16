@@ -1,6 +1,9 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import CarShowcase from "@/components/CarShowcase";
+import Experience from "@/components/Experience";
+import About from "@/components/About";
+import Contact from "@/components/Contact";
 import CustomCursor from "@/components/CustomCursor";
 import { motion } from "framer-motion";
 
@@ -13,6 +16,8 @@ export default function Home() {
       <main>
         <Hero />
         <CarShowcase />
+        <Experience />
+        <About />
         
         <section className="h-[50vh] flex items-center justify-center bg-secondary relative overflow-hidden">
           <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
@@ -25,11 +30,16 @@ export default function Home() {
             >
               READY TO DRIVE?
             </motion.h2>
-            <button className="px-12 py-6 bg-white text-black text-lg font-bold tracking-wider hover:bg-primary hover:text-white transition-all duration-500 cursor-hover">
+            <button 
+              onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-12 py-6 bg-white text-black text-lg font-bold tracking-wider hover:bg-primary hover:text-white transition-all duration-500 cursor-hover"
+            >
               BOOK YOUR EXPERIENCE
             </button>
           </div>
         </section>
+
+        <Contact />
 
         <footer className="bg-black py-12 px-6 border-t border-white/10">
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-end gap-8">

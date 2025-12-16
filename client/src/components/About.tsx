@@ -1,0 +1,54 @@
+import { motion } from "framer-motion";
+import { Link } from "wouter";
+
+export default function About() {
+  return (
+    <section id="about" className="py-32 px-4 md:px-12 bg-background text-white relative">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-16">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          className="flex-1 relative"
+        >
+          <div className="aspect-square relative overflow-hidden rounded-2xl">
+            <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent z-10" />
+            <img 
+              src="https://images.unsplash.com/photo-1542282088-fe8426682b8f?q=80&w=1000&auto=format&fit=crop" 
+              alt="Luxury Car Interior" 
+              className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700"
+            />
+          </div>
+          <div className="absolute -bottom-8 -right-8 w-64 h-64 bg-secondary p-8 border border-white/10 hidden md:flex flex-col justify-center">
+            <div className="text-4xl font-display font-bold text-primary mb-2">10+</div>
+            <div className="text-sm font-mono uppercase tracking-widest text-muted-foreground">Years of Excellence</div>
+          </div>
+        </motion.div>
+
+        <motion.div 
+          initial={{ opacity: 0, x: 50 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          className="flex-1 space-y-8"
+        >
+          <h2 className="text-4xl md:text-7xl font-display font-bold">BEYOND<br/><span className="text-primary">TRANSPORTATION</span></h2>
+          <p className="text-lg text-muted-foreground leading-relaxed">
+            Lusion Cars wasn't founded to just rent cars. We were founded to provide access to automotive art. Our fleet is curated not by price, but by emotion.
+          </p>
+          <p className="text-lg text-muted-foreground leading-relaxed">
+            From the raw mechanical feel of a Porsche GT3 to the refined grand touring of a Bentley, every vehicle in our collection tells a story. We invite you to be part of the next chapter.
+          </p>
+          
+          <div className="pt-8">
+            <button 
+              onClick={() => document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-8 py-4 border border-white/20 rounded-full hover:bg-white hover:text-black transition-all duration-300 font-bold tracking-wide cursor-hover"
+            >
+              OUR PHILOSOPHY
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}

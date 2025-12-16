@@ -13,11 +13,15 @@ export default function Navbar() {
       </Link>
 
       <div className="hidden md:flex gap-12 font-medium tracking-wide text-sm">
-        {["FLEET", "EXPERIENCE", "LOCATIONS", "MEMBERSHIP"].map((item) => (
+        {["FLEET", "EXPERIENCE", "ABOUT", "CONTACT"].map((item) => (
           <a
             key={item}
-            href="#"
-            className="relative group cursor-hover"
+            href={`#${item.toLowerCase()}`}
+            className="relative group cursor-hover scroll-smooth"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById(item.toLowerCase())?.scrollIntoView({ behavior: 'smooth' });
+            }}
           >
             {item}
             <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all group-hover:w-full" />
@@ -39,8 +43,17 @@ export default function Navbar() {
           exit={{ opacity: 0, y: -20 }}
           className="absolute top-0 left-0 w-full h-screen bg-background flex flex-col items-center justify-center gap-8 text-2xl font-display z-40"
         >
-          {["FLEET", "EXPERIENCE", "LOCATIONS", "MEMBERSHIP"].map((item) => (
-            <a key={item} href="#" className="hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>
+          {["FLEET", "EXPERIENCE", "ABOUT", "CONTACT"].map((item) => (
+            <a 
+              key={item} 
+              href={`#${item.toLowerCase()}`} 
+              className="hover:text-primary transition-colors" 
+              onClick={(e) => {
+                e.preventDefault();
+                setIsOpen(false);
+                document.getElementById(item.toLowerCase())?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
               {item}
             </a>
           ))}

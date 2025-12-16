@@ -2,6 +2,9 @@ import { motion } from "framer-motion";
 import porscheImg from "@assets/generated_images/white_porsche_911_gt3_side_profile_dark_background.png";
 import ferrariImg from "@assets/generated_images/red_ferrari_f8_tributo_side_profile_dark_background.png";
 import mercedesImg from "@assets/generated_images/silver_mercedes_amg_gt_side_profile_dark_background.png";
+import audiImg from "@assets/generated_images/black_audi_r8_side_profile_dark_background.png";
+import mclarenImg from "@assets/generated_images/blue_mclaren_720s_side_profile_dark_background.png";
+import lamboImg from "@assets/generated_images/orange_lamborghini_huracan_side_profile_dark_background.png";
 
 const cars = [
   {
@@ -28,11 +31,35 @@ const cars = [
     image: mercedesImg,
     accent: "border-blue-500/20",
   },
+  {
+    id: 4,
+    name: "AUDI R8 V10",
+    price: "$1,100/day",
+    specs: ["3.1s 0-60", "602 HP", "331 KM/H"],
+    image: audiImg,
+    accent: "border-gray-500/20",
+  },
+  {
+    id: 5,
+    name: "MCLAREN 720S",
+    price: "$2,100/day",
+    specs: ["2.8s 0-60", "710 HP", "341 KM/H"],
+    image: mclarenImg,
+    accent: "border-cyan-500/20",
+  },
+  {
+    id: 6,
+    name: "LAMBORGHINI HURACAN",
+    price: "$1,500/day",
+    specs: ["2.9s 0-60", "630 HP", "325 KM/H"],
+    image: lamboImg,
+    accent: "border-orange-500/20",
+  },
 ];
 
 export default function CarShowcase() {
   return (
-    <section className="py-32 px-4 md:px-12 bg-background relative z-10">
+    <section id="fleet" className="py-32 px-4 md:px-12 bg-background relative z-10">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
@@ -85,7 +112,10 @@ export default function CarShowcase() {
                 </div>
                 <div className="flex items-center justify-between border-t border-white/10 pt-8">
                   <span className="text-2xl font-light">{car.price}</span>
-                  <button className="px-6 py-2 bg-primary text-white rounded-none hover:bg-primary/80 transition-colors cursor-hover">
+                  <button 
+                    onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                    className="px-6 py-2 bg-primary text-white rounded-none hover:bg-primary/80 transition-colors cursor-hover"
+                  >
                     RESERVE
                   </button>
                 </div>
