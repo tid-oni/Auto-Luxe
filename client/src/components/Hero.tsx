@@ -2,7 +2,6 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import heroImage from "@assets/generated_images/dark_cinematic_matte_black_lamborghini_hero_shot.png";
 import ParticleField from "./3d/ParticleField";
-import FluidImage from "./3d/FluidImage";
 import Magnetic from "@/components/Magnetic";
 import RevealText from "@/components/RevealText";
 
@@ -24,10 +23,14 @@ export default function Hero() {
 
       <motion.div 
         style={{ y, scale, opacity }}
-        className="absolute inset-0 z-0 mix-blend-screen"
+        className="absolute inset-0 z-0 mix-blend-lighten"
       >
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/20 to-background z-10" />
-        <FluidImage src={heroImage} />
+        <img 
+          src={heroImage} 
+          alt="Hero Car" 
+          className="w-full h-full object-cover opacity-80"
+        />
       </motion.div>
 
       <div className="relative z-10 text-center flex flex-col items-center pointer-events-none mix-blend-difference">
@@ -51,7 +54,6 @@ export default function Hero() {
             text="YOUR BEAST" 
             className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/0 justify-center"
             delay={0.2}
-            char={true}
           />
         </motion.div>
         

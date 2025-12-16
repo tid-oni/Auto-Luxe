@@ -1,5 +1,5 @@
 import { useRef, useState, Suspense } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { useTexture, Html } from "@react-three/drei";
 import * as THREE from "three";
 
@@ -66,10 +66,9 @@ const FluidShaderMaterial = {
   `
 };
 
-function FluidPlane({ src }: { src: string }) {
+function FluidPlane({ src, scale }: { src: string, scale?: [number, number, number] }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const texture = useTexture(src);
-  const { viewport } = useThree();
   const [hovered, setHover] = useState(false);
   const mousePos = useRef(new THREE.Vector2(0.5, 0.5));
 
@@ -94,25 +93,13 @@ function FluidPlane({ src }: { src: string }) {
     mousePos.current.set(e.uv.x, e.uv.y);
   };
 
-  // Calculate scale to cover viewport while maintaining aspect ratio
-  const { width, height } = texture.image;
-  const imageAspect = width / height;
-  const viewportAspect = viewport.width / viewport.height;
-  
-  let scale: [number, number, number] = [viewport.width, viewport.height, 1];
-  if (imageAspect > viewportAspect) {
-    scale = [viewport.height * imageAspect, viewport.height, 1];
-  } else {
-    scale = [viewport.width, viewport.width / imageAspect, 1];
-  }
-
   return (
     <mesh 
       ref={meshRef}
       onPointerOver={() => setHover(true)}
       onPointerOut={() => setHover(false)}
       onPointerMove={handlePointerMove}
-      scale={scale}
+      scale={scale || [5, 3.5, 1]} // Aspect ratio adjustment
     >
       <planeGeometry args={[1, 1, 64, 64]} />
       <shaderMaterial
@@ -132,12 +119,12 @@ function Loader() {
   );
 }
 
-export default function FluidImage({ src }: { src: string }) {
+export default function FluidImage({ src, scale }: { src: string, scale?: [number, number, number] }) {
   return (
     <div className="w-full h-full">
-      <Canvas camera={{ position: [0, 0, 1] }}>
+      <Canvas camera={{ position: [0, 0, 3] }}>
         <Suspense fallback={<Loader />}>
-          <FluidPlane src={src} />
+          <FluidPlane src={src} scale={scale} />
         </Suspense>
       </Canvas>
     </div>

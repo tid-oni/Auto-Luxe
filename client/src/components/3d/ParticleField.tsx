@@ -22,7 +22,7 @@ function Stars(props: any) {
       <Points ref={ref} positions={sphere} stride={3} frustumCulled={false} {...props}>
         <PointMaterial
           transparent
-          color="#ffffff"
+          color="#7c3aed"
           size={0.002}
           sizeAttenuation={true}
           depthWrite={false}
