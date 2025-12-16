@@ -1,5 +1,5 @@
 import { useRef, useMemo, useState } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Text, RenderTexture, PerspectiveCamera } from "@react-three/drei";
 import * as THREE from "three";
 
@@ -94,7 +94,7 @@ const LiquidTextShader = {
   `
 };
 
-function TextPlane({ text }: { text: string }) {
+export function TextPlane({ text }: { text: string }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const [hovered, setHover] = useState(false);
   const { viewport } = useThree();
@@ -124,13 +124,12 @@ function TextPlane({ text }: { text: string }) {
         transparent 
         side={THREE.DoubleSide}
       >
-        <RenderTexture attach="uniforms-uTexture-value" width={2048} height={512}>
+        <RenderTexture attach="uniforms-uTexture-value" width={1024} height={256}>
           <PerspectiveCamera makeDefault manual aspect={viewport.width / viewport.height} position={[0, 0, 5]} />
           {/* Transparent background by default without color attachment */}
           <Text
             fontSize={2}
             color="white"
-            font="https://fonts.gstatic.com/s/syncopate/v12/pe0pMIuPIo66f737PeAS99Cx.woff"
             anchorX="center"
             anchorY="middle"
           >
@@ -139,15 +138,5 @@ function TextPlane({ text }: { text: string }) {
         </RenderTexture>
       </shaderMaterial>
     </mesh>
-  );
-}
-
-export default function LiquidText({ text, className }: { text: string, className?: string }) {
-  return (
-    <div className={`w-full h-full ${className}`}>
-      <Canvas camera={{ position: [0, 0, 5] }} dpr={[1, 2]}>
-        <TextPlane text={text} />
-      </Canvas>
-    </div>
   );
 }

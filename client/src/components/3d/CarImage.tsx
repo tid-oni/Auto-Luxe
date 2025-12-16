@@ -1,5 +1,5 @@
 import { useRef, useState, useMemo } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 
@@ -113,7 +113,7 @@ const CarShaderMaterial = {
   `
 };
 
-function CarPlane({ src }: { src: string }) {
+export function CarPlane({ src }: { src: string }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const texture = useTexture(src);
   const { viewport } = useThree();
@@ -168,12 +168,3 @@ function CarPlane({ src }: { src: string }) {
   );
 }
 
-export default function CarImage({ src, className }: { src: string, className?: string }) {
-  return (
-    <div className={`w-full h-full ${className}`}>
-      <Canvas camera={{ position: [0, 0, 2.5] }} dpr={[1, 2]}>
-        <CarPlane src={src} />
-      </Canvas>
-    </div>
-  );
-}

@@ -5,8 +5,11 @@ import mercedesImg from "@assets/generated_images/silver_mercedes_amg_gt_side_pr
 import audiImg from "@assets/generated_images/black_audi_r8_side_profile_dark_background.png";
 import mclarenImg from "@assets/generated_images/blue_mclaren_720s_side_profile_dark_background.png";
 import lamboImg from "@assets/generated_images/orange_lamborghini_huracan_side_profile_dark_background.png";
-import LiquidText from "@/components/3d/LiquidText";
-import CarImage from "@/components/3d/CarImage";
+import { TextPlane } from "@/components/3d/LiquidText";
+import { CarPlane } from "@/components/3d/CarImage";
+import { Canvas } from "@react-three/fiber";
+import { View } from "@react-three/drei";
+import { useRef } from "react";
 
 const cars = [
   {
@@ -60,9 +63,31 @@ const cars = [
 ];
 
 export default function CarShowcase() {
+  const containerRef = useRef(null);
+
   return (
-    <section id="fleet" className="py-32 px-4 md:px-12 bg-background relative z-10">
-      <div className="max-w-7xl mx-auto">
+    <section ref={containerRef} id="fleet" className="py-32 px-4 md:px-12 bg-background relative z-10">
+      
+      {/* Shared Canvas for all Views */}
+      <Canvas
+        className="!fixed inset-0 pointer-events-none"
+        eventSource={document.getElementById("root")!}
+        style={{ 
+          position: 'fixed', 
+          top: 0, 
+          left: 0, 
+          width: '100%', 
+          height: '100%', 
+          pointerEvents: 'none',
+          zIndex: 50 
+        }}
+        dpr={[1, 1.5]}
+        gl={{ preserveDrawingBuffer: true }}
+      >
+        <View.Port />
+      </Canvas>
+
+      <div className="max-w-7xl mx-auto relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -71,7 +96,9 @@ export default function CarShowcase() {
         >
           <div>
             <div className="h-32 md:h-40 w-full mb-4 -ml-4 md:-ml-8">
-              <LiquidText text="CHOOSE YOUR BEAST" />
+               <View className="w-full h-full">
+                  <TextPlane text="CHOOSE YOUR BEAST" />
+               </View>
             </div>
             <p className="text-muted-foreground max-w-md">
               Meticulously maintained. Delivered to your door. The finest engineering on the planet, at your fingertips.
@@ -97,7 +124,9 @@ export default function CarShowcase() {
               <div className="flex-1 w-full relative group cursor-hover h-[300px] md:h-[400px]">
                 <div className={`absolute inset-0 border border-t-0 border-l-0 ${car.accent} translate-x-4 translate-y-4 transition-transform group-hover:translate-x-2 group-hover:translate-y-2 z-0`} />
                 <div className="relative w-full h-full bg-secondary/20 z-10 overflow-hidden">
-                   <CarImage src={car.image} />
+                   <View className="w-full h-full">
+                      <CarPlane src={car.image} />
+                   </View>
                 </div>
               </div>
 
