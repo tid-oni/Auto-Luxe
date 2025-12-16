@@ -68,7 +68,7 @@ const fragmentShader = `
     
     // Fluid mixing based on noise
     // Mix base dark color with orange based on primary flow
-    vec3 color = mix(c1, c2, smoothstep(0.3, 0.8, noise1 * 0.5 + 0.5));
+    color = mix(c1, c2, smoothstep(0.3, 0.8, noise1 * 0.5 + 0.5));
     
     // Mix in the blue/cyan elements using secondary noise flow
     float flow = smoothstep(0.4, 0.6, noise2 * 0.5 + 0.5);
