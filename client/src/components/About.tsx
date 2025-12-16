@@ -1,5 +1,8 @@
 import { motion } from "framer-motion";
 import { Link } from "wouter";
+import DistortedImage from "./3d/DistortedImage";
+import Magnetic from "@/components/Magnetic";
+import RevealText from "@/components/RevealText";
 
 export default function About() {
   return (
@@ -9,17 +12,11 @@ export default function About() {
           initial={{ opacity: 0, scale: 0.9 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
-          className="flex-1 relative"
+          className="flex-1 relative h-[600px] w-full"
         >
-          <div className="aspect-square relative overflow-hidden rounded-2xl">
-            <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent z-10" />
-            <img 
-              src="https://images.unsplash.com/photo-1542282088-fe8426682b8f?q=80&w=1000&auto=format&fit=crop" 
-              alt="Luxury Car Interior" 
-              className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700"
-            />
-          </div>
-          <div className="absolute -bottom-8 -right-8 w-64 h-64 bg-secondary p-8 border border-white/10 hidden md:flex flex-col justify-center">
+          <DistortedImage src="https://images.unsplash.com/photo-1542282088-fe8426682b8f?q=80&w=1000&auto=format&fit=crop" />
+          
+          <div className="absolute -bottom-8 -right-8 w-64 h-64 bg-secondary p-8 border border-white/10 hidden md:flex flex-col justify-center backdrop-blur-md bg-opacity-80">
             <div className="text-4xl font-display font-bold text-primary mb-2">10+</div>
             <div className="text-sm font-mono uppercase tracking-widest text-muted-foreground">Years of Excellence</div>
           </div>
@@ -31,7 +28,12 @@ export default function About() {
           viewport={{ once: true }}
           className="flex-1 space-y-8"
         >
-          <h2 className="text-4xl md:text-7xl font-display font-bold">BEYOND<br/><span className="text-primary">TRANSPORTATION</span></h2>
+          <RevealText 
+            text="BEYOND TRANSPORTATION" 
+            className="text-4xl md:text-7xl font-display font-bold"
+            as="h2"
+          />
+          
           <p className="text-lg text-muted-foreground leading-relaxed">
             Lusion Cars wasn't founded to just rent cars. We were founded to provide access to automotive art. Our fleet is curated not by price, but by emotion.
           </p>
@@ -40,12 +42,15 @@ export default function About() {
           </p>
           
           <div className="pt-8">
-            <button 
-              onClick={() => document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-8 py-4 border border-white/20 rounded-full hover:bg-white hover:text-black transition-all duration-300 font-bold tracking-wide cursor-hover"
-            >
-              OUR PHILOSOPHY
-            </button>
+            <Magnetic>
+              <button 
+                onClick={() => document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' })}
+                className="px-8 py-4 border border-white/20 rounded-full hover:bg-white hover:text-black transition-all duration-300 font-bold tracking-wide cursor-hover group relative overflow-hidden"
+              >
+                <span className="relative z-10">OUR PHILOSOPHY</span>
+                <div className="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-0" />
+              </button>
+            </Magnetic>
           </div>
         </motion.div>
       </div>

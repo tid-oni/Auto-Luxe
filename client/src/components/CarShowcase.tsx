@@ -5,6 +5,7 @@ import mercedesImg from "@assets/generated_images/silver_mercedes_amg_gt_side_pr
 import audiImg from "@assets/generated_images/black_audi_r8_side_profile_dark_background.png";
 import mclarenImg from "@assets/generated_images/blue_mclaren_720s_side_profile_dark_background.png";
 import lamboImg from "@assets/generated_images/orange_lamborghini_huracan_side_profile_dark_background.png";
+import RevealText from "@/components/RevealText";
 
 const cars = [
   {
@@ -68,7 +69,7 @@ export default function CarShowcase() {
           className="mb-24 flex items-end justify-between"
         >
           <div>
-            <h2 className="text-4xl md:text-7xl font-display font-bold mb-4">THE FLEET</h2>
+            <RevealText text="THE FLEET" className="text-4xl md:text-7xl font-display font-bold mb-4" />
             <p className="text-muted-foreground max-w-md">
               Meticulously maintained. Delivered to your door. The finest engineering on the planet, at your fingertips.
             </p>

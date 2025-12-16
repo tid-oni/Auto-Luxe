@@ -1,4 +1,6 @@
 import { motion } from "framer-motion";
+import { Canvas } from "@react-three/fiber";
+import FloatingShape from "./3d/FloatingShapes";
 
 export default function Experience() {
   const steps = [
@@ -30,6 +32,17 @@ export default function Experience() {
       <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary rounded-full blur-[128px]" />
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-600 rounded-full blur-[128px]" />
+      </div>
+
+      {/* 3D Floating Shapes Background */}
+      <div className="absolute inset-0 z-0 opacity-30 pointer-events-none">
+        <Canvas camera={{ position: [0, 0, 5] }}>
+          <ambientLight intensity={0.5} />
+          <pointLight position={[10, 10, 10]} />
+          <FloatingShape position={[-2, 1, 0]} color="#7c3aed" speed={1} />
+          <FloatingShape position={[2, -1, -2]} color="#2563eb" speed={0.7} />
+          <FloatingShape position={[0, 0, -3]} color="#ffffff" speed={0.5} />
+        </Canvas>
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10">

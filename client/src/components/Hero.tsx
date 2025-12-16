@@ -2,6 +2,8 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import heroImage from "@assets/generated_images/dark_cinematic_matte_black_lamborghini_hero_shot.png";
 import ParticleField from "./3d/ParticleField";
+import Magnetic from "@/components/Magnetic";
+import RevealText from "@/components/RevealText";
 
 export default function Hero() {
   const ref = useRef(null);
@@ -32,22 +34,28 @@ export default function Hero() {
       </motion.div>
 
       <div className="relative z-10 text-center flex flex-col items-center pointer-events-none">
-        <motion.h1
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter mix-blend-overlay opacity-80 text-white"
+        <motion.div
+           initial={{ y: 100, opacity: 0 }}
+           animate={{ y: 0, opacity: 1 }}
+           transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
         >
-          CHOOSE
-        </motion.h1>
-        <motion.h1
+          <RevealText 
+            text="CHOOSE" 
+            className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter mix-blend-overlay opacity-80 text-white justify-center"
+          />
+        </motion.div>
+        
+        <motion.div
           initial={{ y: 100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/0"
         >
-          YOUR BEAST
-        </motion.h1>
+          <RevealText 
+            text="YOUR BEAST" 
+            className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/0 justify-center"
+            delay={0.2}
+          />
+        </motion.div>
         
         <motion.p
           initial={{ opacity: 0 }}
@@ -59,16 +67,18 @@ export default function Hero() {
         </motion.p>
       </div>
 
-      <motion.button
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5, duration: 1 }}
-        onClick={() => document.getElementById('fleet')?.scrollIntoView({ behavior: 'smooth' })}
-        className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-hover"
-      >
-        <span className="text-[10px] tracking-widest uppercase opacity-50 text-white">Scroll to Explore</span>
-        <div className="w-[1px] h-12 bg-gradient-to-b from-primary to-transparent" />
-      </motion.button>
+      <Magnetic>
+        <motion.button
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.5, duration: 1 }}
+          onClick={() => document.getElementById('fleet')?.scrollIntoView({ behavior: 'smooth' })}
+          className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-hover pointer-events-auto"
+        >
+          <span className="text-[10px] tracking-widest uppercase opacity-50 text-white">Scroll to Explore</span>
+          <div className="w-[1px] h-12 bg-gradient-to-b from-primary to-transparent" />
+        </motion.button>
+      </Magnetic>
     </section>
   );
 }
