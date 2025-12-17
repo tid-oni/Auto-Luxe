@@ -14,9 +14,10 @@ export default function ScrollReveal() {
   });
 
   // Smooth out the scroll progress for less jittery playback
+  // Adjusted for smoother feel
   const smoothProgress = useSpring(scrollYProgress, {
-    damping: 20,
-    stiffness: 100,
+    damping: 50,
+    stiffness: 300,
     mass: 0.5
   });
 
@@ -32,7 +33,7 @@ export default function ScrollReveal() {
            // @ts-ignore - fastSeek exists on modern browsers
            videoRef.current.fastSeek(time);
         } else {
-          // @ts-ignore
+           // @ts-ignore
            videoRef.current.currentTime = time;
         }
       }
@@ -47,21 +48,24 @@ export default function ScrollReveal() {
   };
 
   // Text animations
-  const textY = useTransform(smoothProgress, [0, 0.4], [100, 0]);
-  const textOpacity = useTransform(smoothProgress, [0, 0.2], [0, 1]);
+  const textY = useTransform(smoothProgress, [0.1, 0.4], [100, 0]);
+  const textOpacity = useTransform(smoothProgress, [0.1, 0.3], [0, 1]);
   
   // Drag indicator fade out
-  const indicatorOpacity = useTransform(smoothProgress, [0, 0.2], [1, 0]);
+  const indicatorOpacity = useTransform(smoothProgress, [0, 0.1], [1, 0]);
+
+  // Tech overlay lines
+  const lineProgress = useTransform(smoothProgress, [0, 1], ["0%", "100%"]);
 
   return (
-    <section ref={containerRef} className="relative h-[300vh] bg-black">
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
+    <section ref={containerRef} className="relative h-[600vh] bg-black">
+      <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
         
         {/* Video Background */}
         <video
           ref={videoRef}
           src={videoSrc}
-          className="absolute inset-0 w-full h-full object-cover opacity-80"
+          className="absolute inset-0 w-full h-full object-cover opacity-60"
           muted
           playsInline
           preload="auto"
@@ -69,40 +73,64 @@ export default function ScrollReveal() {
         />
         
         {/* Vignette Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black opacity-80" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/50" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black" />
+        
+        {/* Tech Grid Overlay - Lusion Style */}
+        <div className="absolute inset-0 z-10 pointer-events-none opacity-20">
+            <div className="absolute top-12 left-12 w-32 h-[1px] bg-white" />
+            <div className="absolute top-12 left-12 h-32 w-[1px] bg-white" />
+            
+            <div className="absolute bottom-12 right-12 w-32 h-[1px] bg-white" />
+            <div className="absolute bottom-12 right-12 h-32 w-[1px] bg-white" />
+            
+            <div className="absolute top-1/2 left-0 w-full h-[1px] bg-white/10" />
+            <div className="absolute left-1/2 top-0 h-full w-[1px] bg-white/10" />
+        </div>
 
         {/* Content Overlay */}
-        <div className="absolute inset-0 z-10 flex flex-col justify-center px-8 md:px-24">
-          <div className="max-w-4xl">
+        <div className="absolute inset-0 z-20 flex flex-col justify-center items-center text-center px-4">
+          <div className="max-w-5xl relative">
              <motion.div 
                style={{ opacity: textOpacity, y: textY }}
-               className="flex flex-col"
+               className="flex flex-col items-center"
              >
-               <h2 className="text-white/60 font-display text-4xl md:text-6xl uppercase tracking-widest font-light mb-2">
+               <h2 className="text-white/80 font-display text-lg md:text-xl uppercase tracking-[0.5em] font-light mb-6">
                  Rediscover
                </h2>
-               <h2 className="text-white font-display text-6xl md:text-9xl uppercase font-bold tracking-tighter italic">
+               <h2 className="text-white font-display text-7xl md:text-9xl uppercase font-bold tracking-tighter italic mix-blend-overlay">
                  The Classics
                </h2>
              </motion.div>
              
              <motion.p 
                style={{ opacity: textOpacity }}
-               className="mt-8 text-white/40 max-w-md text-lg font-light leading-relaxed"
+               className="mt-12 text-white/60 max-w-lg mx-auto text-lg font-light leading-relaxed tracking-wide"
              >
                A look that has spanned generations and continues to evolve — a timeless masterpiece reborn for the modern era.
              </motion.p>
           </div>
 
+          {/* Progress Line */}
+          <div className="absolute bottom-24 left-1/2 -translate-x-1/2 w-64 h-[1px] bg-white/20 overflow-hidden">
+             <motion.div 
+               style={{ width: lineProgress }} 
+               className="h-full bg-white"
+             />
+          </div>
+
           {/* Scroll Indicator */}
           <motion.div 
             style={{ opacity: indicatorOpacity }}
-            className="absolute bottom-12 right-12 md:right-24 flex items-center gap-4"
+            className="absolute bottom-12 flex flex-col items-center gap-4"
           >
-            <span className="text-white/60 text-sm font-mono tracking-widest uppercase">Scroll to Reveal</span>
-            <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center animate-pulse">
-               <div className="w-1 h-1 bg-white rounded-full" />
+            <span className="text-white/60 text-xs font-mono tracking-widest uppercase">Scroll to Reveal</span>
+            <div className="w-[1px] h-12 bg-white/20 relative overflow-hidden">
+               <motion.div 
+                 animate={{ y: ["-100%", "100%"] }}
+                 transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
+                 className="absolute inset-0 bg-white"
+               />
             </div>
           </motion.div>
         </div>
