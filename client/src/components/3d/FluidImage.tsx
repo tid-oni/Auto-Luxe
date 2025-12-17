@@ -25,15 +25,12 @@ const FluidShaderMaterial = {
       float dist = distance(uv, uMouse);
       float proximity = 1.0 - smoothstep(0.0, 0.5, dist);
       
-      // Base liquid movement (Always active)
-      float baseWave = sin(pos.y * 3.0 + uTime * 0.5) * 0.02;
-
       // Wave effect that intensifies with hover
       float wave = sin(pos.y * 5.0 + uTime * 2.0) * 0.05 * uHover;
       
       // Mouse interaction
       pos.z += proximity * 0.2 * uHover;
-      pos.x += baseWave + wave;
+      pos.x += wave;
       
       gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
     }

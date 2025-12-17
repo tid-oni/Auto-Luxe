@@ -5,7 +5,6 @@ import mercedesImg from "@assets/generated_images/silver_mercedes_amg_gt_side_pr
 import audiImg from "@assets/generated_images/black_audi_r8_side_profile_dark_background.png";
 import mclarenImg from "@assets/generated_images/blue_mclaren_720s_side_profile_dark_background.png";
 import lamboImg from "@assets/generated_images/orange_lamborghini_huracan_side_profile_dark_background.png";
-import FluidImage from "@/components/3d/FluidImage";
 import RevealText from "@/components/RevealText";
 import ParallaxCard from "@/components/ParallaxCard";
 import Magnetic from "@/components/Magnetic";
@@ -98,9 +97,15 @@ export default function CarShowcase() {
             >
               <ParallaxCard className="flex-1 w-full" intensity={15}>
                 <div className="relative group cursor-hover">
-                  <div className={`absolute inset-0 border border-t-0 border-l-0 ${car.accent} translate-x-4 translate-y-4 transition-transform group-hover:translate-x-2 group-hover:translate-y-2 pointer-events-none`} />
+                  <div className={`absolute inset-0 border border-t-0 border-l-0 ${car.accent} translate-x-4 translate-y-4 transition-transform group-hover:translate-x-2 group-hover:translate-y-2`} />
                   <div className="relative overflow-hidden aspect-[16/9] bg-secondary/20">
-                    <FluidImage src={car.image} scale={[5, 2.8, 1]} />
+                    <motion.img
+                      whileHover={{ scale: 1.05 }}
+                      transition={{ duration: 0.6 }}
+                      src={car.image}
+                      alt={car.name}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                 </div>
               </ParallaxCard>
