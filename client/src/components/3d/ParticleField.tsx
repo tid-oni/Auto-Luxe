@@ -7,8 +7,8 @@ import * as random from "maath/random/dist/maath-random.esm";
 export default function ParticleField(props: any) {
   const ref = useRef<any>(null);
   
-  // Create the buffer once
-  const sphere = random.inSphere(new Float32Array(5000), { radius: 1.5 });
+  // Create the buffer once - ensure size is divisible by 3
+  const sphere = random.inSphere(new Float32Array(6000), { radius: 1.5 });
 
   useFrame((state, delta) => {
     if (ref.current) {
