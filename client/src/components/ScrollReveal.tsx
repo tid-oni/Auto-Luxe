@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import videoSrc from "@assets/generated_videos/cinematic_car_reveal_with_silk_cloth_in_dark_garage.mp4";
+import videoSrc from "@assets/generated_videos/black_sports_car_drifting_and_turning_with_smoke_in_dark_environment.mp4";
 
 export default function ScrollReveal() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -96,10 +96,10 @@ export default function ScrollReveal() {
                className="flex flex-col items-center"
              >
                <h2 className="text-white/80 font-display text-lg md:text-xl uppercase tracking-[0.5em] font-light mb-6">
-                 Rediscover
+                 Precision
                </h2>
                <h2 className="text-white font-display text-7xl md:text-9xl uppercase font-bold tracking-tighter italic mix-blend-overlay">
-                 The Classics
+                 Unleashed
                </h2>
              </motion.div>
              
@@ -107,7 +107,7 @@ export default function ScrollReveal() {
                style={{ opacity: textOpacity }}
                className="mt-12 text-white/60 max-w-lg mx-auto text-lg font-light leading-relaxed tracking-wide"
              >
-               A look that has spanned generations and continues to evolve — a timeless masterpiece reborn for the modern era.
+               Experience the thrill of absolute control. Every turn, every drift, every moment engineered for pure adrenaline.
              </motion.p>
           </div>
 
