@@ -8,7 +8,7 @@ import lamboImg from "@assets/generated_images/orange_lamborghini_huracan_side_p
 import RevealText from "@/components/RevealText";
 import ParallaxCard from "@/components/ParallaxCard";
 import Magnetic from "@/components/Magnetic";
-import SilkFlow from "@/components/3d/SilkFlow";
+import CrystalField from "@/components/3d/CrystalField";
 
 const cars = [
   {
@@ -64,7 +64,7 @@ const cars = [
 export default function CarShowcase() {
   return (
     <section id="fleet" className="py-32 px-4 md:px-12 bg-background relative z-10 overflow-hidden">
-      <SilkFlow />
+      <CrystalField />
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
