@@ -3,7 +3,6 @@ import Hero from "@/components/Hero";
 import CarShowcase from "@/components/CarShowcase";
 import Experience from "@/components/Experience";
 import Performance from "@/components/Performance";
-import FloatingCarSection from "@/components/FloatingCarSection";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 import CustomCursor from "@/components/CustomCursor";
@@ -32,7 +31,6 @@ export default function Home() {
           <CarShowcase />
           <Experience />
           <Performance />
-          <FloatingCarSection />
           <About />
           
           <section className="h-[50vh] flex items-center justify-center bg-secondary relative overflow-hidden">
