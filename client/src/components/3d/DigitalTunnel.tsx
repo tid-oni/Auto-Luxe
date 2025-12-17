@@ -73,20 +73,27 @@ function TunnelBlock({ position, color, speed, offset }: { position: [number, nu
       // Loop back when it passes the camera
       if (ref.current.position.z > 10) {
         ref.current.position.z = -30;
+        // Randomize x/y slightly on reset for variety
+        // ref.current.position.x = (Math.random() - 0.5) * 15;
       }
+      
+      // Rotate for futuristic feel
+      ref.current.rotation.z += 0.01;
+      ref.current.rotation.x += 0.01;
     }
   });
 
   return (
     <mesh ref={ref} position={position}>
-      <boxGeometry args={[0.5, 0.5, 8]} />
+      {/* Changed to Tetrahedron for futuristic shard look */}
+      <tetrahedronGeometry args={[0.5, 0]} />
       <meshStandardMaterial 
         color={color} 
         emissive={color} 
-        emissiveIntensity={2} 
+        emissiveIntensity={3} 
         toneMapped={false}
-        roughness={0.2}
-        metalness={0.8}
+        roughness={0.1}
+        metalness={1}
       />
     </mesh>
   );
