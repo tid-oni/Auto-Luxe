@@ -1,42 +1,20 @@
 import { useRef, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { Environment } from "@react-three/drei";
 
-// Refined Digital Tunnel - More cinematic, less "gamey"
-// Focuses on speed lines and reflections
+// Lusion-inspired Warp Speed Tunnel
+// High-contrast, neon speed lines with theme colors
 
-const vertexShader = `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const fragmentShader = `
-  uniform float uTime;
-  varying vec2 vUv;
-
-  void main() {
-    vec2 uv = vUv;
-    
-    // Vignette
-    float dist = length(uv - 0.5);
-    float vignette = smoothstep(0.8, 0.2, dist);
-    
-    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0 - vignette * 0.5);
-  }
-`;
-
-function LightStreak({ position, color, length, speed, width }: { position: [number, number, number], color: string, length: number, speed: number, width: number }) {
+const LightStreak = ({ position, color, length, speed, width }: any) => {
   const ref = useRef<THREE.Mesh>(null);
   
   useFrame((state) => {
     if (ref.current) {
       ref.current.position.z += speed;
-      if (ref.current.position.z > 10) {
-        ref.current.position.z = -50;
+      if (ref.current.position.z > 20) {
+        ref.current.position.z = -100;
+        ref.current.position.x = (Math.random() - 0.5) * 40;
+        ref.current.position.y = (Math.random() - 0.5) * 40;
       }
     }
   });
@@ -47,35 +25,30 @@ function LightStreak({ position, color, length, speed, width }: { position: [num
       <meshBasicMaterial 
         color={color} 
         transparent 
-        opacity={0.8} 
+        opacity={Math.random() * 0.5 + 0.5} 
         side={THREE.DoubleSide}
         blending={THREE.AdditiveBlending}
       />
     </mesh>
   );
-}
+};
 
 function TunnelLights() {
   const streaks = useMemo(() => {
     const items = [];
-    // Ceiling lights (White/Blue)
-    for (let i = 0; i < 15; i++) {
+    const colors = ["#7c3aed", "#ff5500", "#0088ff", "#ffcc00"]; // Theme colors
+    
+    for (let i = 0; i < 100; i++) {
       items.push({
-        position: [(Math.random() - 0.5) * 20, 4 + Math.random() * 2, -Math.random() * 60] as [number, number, number],
-        color: "#aaccff",
-        length: 5 + Math.random() * 10,
-        speed: 0.5 + Math.random() * 0.5,
-        width: 0.1
-      });
-    }
-    // Ground reflections/Road lines (Red/Orange)
-    for (let i = 0; i < 20; i++) {
-      items.push({
-        position: [(Math.random() - 0.5) * 20, -4, -Math.random() * 60] as [number, number, number],
-        color: Math.random() > 0.5 ? "#ff3300" : "#ffaa00",
-        length: 2 + Math.random() * 5,
-        speed: 0.8,
-        width: 0.05
+        position: [
+          (Math.random() - 0.5) * 40,
+          (Math.random() - 0.5) * 40,
+          -Math.random() * 100
+        ] as [number, number, number],
+        color: colors[Math.floor(Math.random() * colors.length)],
+        length: 10 + Math.random() * 30,
+        speed: 0.5 + Math.random() * 1.5,
+        width: 0.05 + Math.random() * 0.1
       });
     }
     return items;
@@ -84,10 +57,7 @@ function TunnelLights() {
   return (
     <group>
       {streaks.map((streak, i) => (
-        <LightStreak 
-          key={i} 
-          {...streak}
-        />
+        <LightStreak key={i} {...streak} />
       ))}
     </group>
   );
@@ -96,11 +66,12 @@ function TunnelLights() {
 export default function DigitalTunnel() {
   return (
     <div className="absolute inset-0 w-full h-full -z-10 pointer-events-none bg-black">
-      <Canvas camera={{ position: [0, 0, 0], fov: 60 }}>
-        <fog attach="fog" args={['#000000', 5, 40]} />
+      <Canvas camera={{ position: [0, 0, 0], fov: 75 }}>
+        <fog attach="fog" args={['#000000', 10, 60]} />
         <TunnelLights />
       </Canvas>
-      <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black opacity-80" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black opacity-90" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black opacity-50" />
     </div>
   );
 }

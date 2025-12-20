@@ -15,6 +15,8 @@ import Preloader from "@/components/Preloader";
 import ScrollProgress from "@/components/ScrollProgress";
 import RevealText from "@/components/RevealText";
 
+import DigitalTunnel from "@/components/3d/DigitalTunnel";
+
 export default function Home() {
   return (
     <SmoothScroll>
@@ -34,12 +36,18 @@ export default function Home() {
           <GlobalReach />
           <About />
           
-          <section className="h-[50vh] flex items-center justify-center bg-secondary relative overflow-hidden">
-            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
-            <div className="text-center z-10 px-4">
+          <section className="h-[60vh] flex items-center justify-center bg-black relative overflow-hidden">
+             {/* Gradient Blend - Top */}
+            <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-black to-transparent z-20 pointer-events-none" />
+            
+            <div className="absolute inset-0 z-0 opacity-80">
+              <DigitalTunnel />
+            </div>
+
+            <div className="text-center z-10 px-4 mix-blend-screen">
               <RevealText 
                 text="READY TO DRIVE?" 
-                className="text-4xl md:text-8xl font-display font-bold mb-8 justify-center"
+                className="text-4xl md:text-9xl font-display font-bold mb-8 justify-center tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/50"
               />
               <Magnetic>
                 <button 
@@ -51,6 +59,9 @@ export default function Home() {
                 </button>
               </Magnetic>
             </div>
+            
+            {/* Gradient Blend - Bottom */}
+            <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent z-20 pointer-events-none" />
           </section>
 
           <Contact />
