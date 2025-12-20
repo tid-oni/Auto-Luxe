@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, Variants } from "framer-motion";
 import { Minus, ChevronRight, Plus } from "lucide-react";
 import { useState, useEffect } from "react";
 import Magnetic from "@/components/Magnetic";
@@ -74,23 +74,80 @@ function MenuDropdown({ onClose }: { onClose: () => void }) {
   const menuItems = [
     { label: "HOME", id: "home", active: true },
     { label: "ABOUT US", id: "about" },
-    { label: "PROJECTS", id: "fleet" }, // "Projects" maps to Fleet/Work
+    { label: "PROJECTS", id: "fleet" },
     { label: "CONTACT", id: "contact" }
   ];
 
+  const containerVariants: Variants = {
+    hidden: { 
+      opacity: 0,
+      scale: 0.95,
+      transformOrigin: "top right",
+    },
+    visible: { 
+      opacity: 1,
+      scale: 1,
+      transition: { 
+        duration: 0.3,
+        ease: "easeOut",
+        staggerChildren: 0.08,
+        delayChildren: 0.1
+      }
+    },
+    exit: { 
+      opacity: 0,
+      scale: 0.95,
+      transition: { 
+        duration: 0.2,
+        staggerChildren: 0.05,
+        staggerDirection: -1
+      }
+    }
+  };
+
+  const itemVariants: Variants = {
+    hidden: { 
+      opacity: 0, 
+      rotateX: -90, 
+      y: -20, 
+      z: -50,
+      transformPerspective: 1000 
+    },
+    visible: { 
+      opacity: 1, 
+      rotateX: 0, 
+      y: 0, 
+      z: 0,
+      transition: { 
+        type: "spring",
+        stiffness: 300, 
+        damping: 25,
+        mass: 0.8
+      }
+    },
+    exit: { 
+      opacity: 0, 
+      rotateX: 20, 
+      y: -10, 
+      transition: { duration: 0.2 } 
+    }
+  };
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: -20, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -20, scale: 0.95 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
-      className="absolute top-full right-0 mt-4 w-64 bg-white rounded-2xl shadow-2xl overflow-hidden p-2 z-40 origin-top-right"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      className="absolute top-full right-0 mt-4 w-64 bg-transparent z-40 origin-top-right perspective-1000"
     >
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5 p-2 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 shadow-2xl">
         {menuItems.map((item) => (
-          <a
+          <motion.a
             key={item.id}
             href={`#${item.id}`}
+            variants={itemVariants}
+            style={{ transformStyle: "preserve-3d" }}
             onClick={(e) => {
               e.preventDefault();
               onClose();
@@ -101,21 +158,21 @@ function MenuDropdown({ onClose }: { onClose: () => void }) {
               }
             }}
             className={`
-              relative flex items-center justify-between px-6 py-4 rounded-xl transition-all duration-200 group
-              ${item.active ? 'bg-[#E5E7EB] text-black' : 'hover:bg-gray-100 text-black'}
+              relative flex items-center justify-between px-6 py-4 rounded-xl transition-all duration-300 group
+              ${item.active ? 'bg-white text-black shadow-lg' : 'bg-black/80 text-white hover:bg-black hover:scale-[1.02]'}
             `}
           >
-            <span className="font-display font-bold tracking-wider text-sm">{item.label}</span>
+            {/* 3D Side/Bottom faces for brick effect - simplistic approach via shadow/border */}
+            <span className="font-display font-bold tracking-wider text-sm relative z-10">{item.label}</span>
             
-            {/* Active/Hover Indicator */}
-            <span className="flex items-center justify-center w-6 h-6">
+            <span className="flex items-center justify-center w-6 h-6 relative z-10">
               {item.active ? (
                 <ChevronRight className="w-4 h-4" />
               ) : (
-                <span className="w-1.5 h-1.5 rounded-full bg-black opacity-0 group-hover:opacity-100 transition-opacity" />
+                <span className="w-1.5 h-1.5 rounded-full bg-white opacity-0 group-hover:opacity-100 transition-opacity" />
               )}
             </span>
-          </a>
+          </motion.a>
         ))}
       </div>
     </motion.div>
