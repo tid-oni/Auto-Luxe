@@ -1,6 +1,5 @@
 import { useInView } from "react-intersection-observer";
 import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
 
 interface LazyCanvasProps extends React.ComponentProps<typeof Canvas> {
   children: React.ReactNode;
@@ -8,20 +7,18 @@ interface LazyCanvasProps extends React.ComponentProps<typeof Canvas> {
 
 export default function LazyCanvas({ children, ...props }: LazyCanvasProps) {
   const { ref, inView } = useInView({
-    triggerOnce: false,
+    triggerOnce: true, // Keep mounted once loaded to prevent context trashing
     threshold: 0,
-    rootMargin: "200px 0px", // Preload a bit before entering viewport
+    rootMargin: "200px 0px",
   });
 
   return (
     <div ref={ref} className="w-full h-full">
-      {inView && (
-        <Suspense fallback={null}>
-          <Canvas {...props}>
-            {children}
-          </Canvas>
-        </Suspense>
-      )}
+      {inView ? (
+        <Canvas {...props}>
+          {children}
+        </Canvas>
+      ) : null}
     </div>
   );
 }

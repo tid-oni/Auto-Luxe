@@ -76,6 +76,13 @@ function GlobeParticles() {
     return { positions, sizes };
   }, []);
   
+  const geometry = useMemo(() => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+    return geo;
+  }, [positions, sizes]);
+  
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   
   useFrame((state) => {
@@ -85,17 +92,7 @@ function GlobeParticles() {
   });
   
   return (
-    <points>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
-        />
-        <bufferAttribute
-          attach="attributes-aSize"
-          args={[sizes, 1]}
-        />
-      </bufferGeometry>
+    <points geometry={geometry}>
       <shaderMaterial
         ref={materialRef}
         vertexShader={vertexShader}
