@@ -15,7 +15,7 @@ import Preloader from "@/components/Preloader";
 import ScrollProgress from "@/components/ScrollProgress";
 import RevealText from "@/components/RevealText";
 
-import DigitalTunnel from "@/components/3d/DigitalTunnel";
+import IllusionLines from "@/components/3d/IllusionLines";
 
 export default function Home() {
   return (
@@ -40,8 +40,8 @@ export default function Home() {
              {/* Gradient Blend - Top */}
             <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-black to-transparent z-20 pointer-events-none" />
             
-            <div className="absolute inset-0 z-0 opacity-80">
-              <DigitalTunnel />
+            <div className="absolute inset-0 z-0 opacity-100">
+              <IllusionLines />
             </div>
 
             <div className="text-center z-10 px-4 mix-blend-screen">
