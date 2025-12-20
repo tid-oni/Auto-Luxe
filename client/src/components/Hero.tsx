@@ -4,7 +4,7 @@ import heroImage from "@assets/generated_images/dark_cinematic_matte_black_lambo
 import ParticleField from "./3d/ParticleField";
 import Magnetic from "@/components/Magnetic";
 import RevealText from "@/components/RevealText";
-import { Canvas } from "@react-three/fiber";
+import LazyCanvas from "@/components/LazyCanvas";
 
 export default function Hero() {
   const ref = useRef(null);
@@ -21,9 +21,9 @@ export default function Hero() {
     <section ref={ref} className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-black">
       {/* 3D Particle Field Background */}
       <div className="absolute inset-0 z-0 pointer-events-none">
-        <Canvas camera={{ position: [0, 0, 1] }}>
+        <LazyCanvas camera={{ position: [0, 0, 1] }}>
            <ParticleField />
-        </Canvas>
+        </LazyCanvas>
       </div>
 
       <motion.div 

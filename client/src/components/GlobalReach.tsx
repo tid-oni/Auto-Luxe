@@ -1,7 +1,8 @@
 import { useRef, useMemo } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useScroll, useTransform } from "framer-motion";
+import LazyCanvas from "@/components/LazyCanvas";
 
 const vertexShader = `
   uniform float uTime;
@@ -114,9 +115,9 @@ export default function GlobalReach() {
   return (
     <section className="h-screen bg-black relative flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 z-0">
-        <Canvas camera={{ position: [0, 0, 8], fov: 45 }}>
+        <LazyCanvas camera={{ position: [0, 0, 8], fov: 45 }}>
           <GlobeParticles />
-        </Canvas>
+        </LazyCanvas>
       </div>
       
       <div className="relative z-10 text-center pointer-events-none mix-blend-screen">

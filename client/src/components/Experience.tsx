@@ -1,9 +1,9 @@
 import { motion, useScroll, useTransform, useSpring, useMotionValue, useMotionTemplate } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import { Canvas } from "@react-three/fiber";
 import { Environment, Float } from "@react-three/drei";
 import GlassShape from "@/components/3d/GlassShape";
 import ParticleField from "@/components/3d/ParticleField";
+import LazyCanvas from "@/components/LazyCanvas";
 
 export default function Experience() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -55,7 +55,7 @@ export default function Experience() {
           <div className="lg:w-1/2 lg:h-screen lg:sticky lg:top-0 flex flex-col justify-center py-20 lg:py-0 overflow-hidden perspective-1000">
              {/* 3D Background Elements */}
              <div className="absolute inset-0 z-0 pointer-events-none">
-              <Canvas camera={{ position: [0, 0, 5], fov: 45 }}>
+              <LazyCanvas camera={{ position: [0, 0, 5], fov: 45 }}>
                 <color attach="background" args={["#000000"]} />
                 <ambientLight intensity={0.5} />
                 <pointLight position={[10, 10, 10]} intensity={1} />
@@ -68,7 +68,7 @@ export default function Experience() {
                    <GlassShape position={[0, 0, -2]} scale={1.5} rotationSpeed={0.5} />
                 </group>
                 <ParticleField />
-              </Canvas>
+              </LazyCanvas>
             </div>
 
             <motion.div
