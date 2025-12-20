@@ -1,10 +1,12 @@
+import Performance from "@/components/Performance";
+import Innovation from "@/components/Innovation";
+import Engineering from "@/components/Engineering";
+import GlobalReach from "@/components/GlobalReach";
+import About from "@/components/About";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import CarShowcase from "@/components/CarShowcase";
 import Experience from "@/components/Experience";
-import Performance from "@/components/Performance";
-import Innovation from "@/components/Innovation";
-import About from "@/components/About";
 import Contact from "@/components/Contact";
 import CustomCursor from "@/components/CustomCursor";
 import MarqueeText from "@/components/MarqueeText";
@@ -14,7 +16,6 @@ import Magnetic from "@/components/Magnetic";
 import Preloader from "@/components/Preloader";
 import ScrollProgress from "@/components/ScrollProgress";
 import RevealText from "@/components/RevealText";
-import { motion } from "framer-motion";
 
 export default function Home() {
   return (
@@ -31,8 +32,10 @@ export default function Home() {
           <MarqueeText text="PERFORMANCE • LUXURY • VELOCITY • PRECISION" />
           <CarShowcase />
           <Experience />
+          <Engineering />
           <Performance />
           <Innovation />
+          <GlobalReach />
           <About />
           
           <section className="h-[50vh] flex items-center justify-center bg-secondary relative overflow-hidden">
