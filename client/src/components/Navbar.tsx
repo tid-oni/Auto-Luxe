@@ -90,17 +90,14 @@ function MenuDropdown({ onClose }: { onClose: () => void }) {
       transition: { 
         duration: 0.3,
         ease: "easeOut",
-        staggerChildren: 0.08,
-        delayChildren: 0.1
+        staggerChildren: 0.05
       }
     },
     exit: { 
       opacity: 0,
       scale: 0.95,
       transition: { 
-        duration: 0.2,
-        staggerChildren: 0.05,
-        staggerDirection: -1
+        duration: 0.2
       }
     }
   };
@@ -108,28 +105,16 @@ function MenuDropdown({ onClose }: { onClose: () => void }) {
   const itemVariants: Variants = {
     hidden: { 
       opacity: 0, 
-      rotateX: -90, 
-      y: -20, 
-      z: -50,
-      transformPerspective: 1000 
+      y: -10 
     },
     visible: { 
       opacity: 1, 
-      rotateX: 0, 
-      y: 0, 
-      z: 0,
+      y: 0,
       transition: { 
         type: "spring",
         stiffness: 300, 
-        damping: 25,
-        mass: 0.8
+        damping: 25
       }
-    },
-    exit: { 
-      opacity: 0, 
-      rotateX: 20, 
-      y: -10, 
-      transition: { duration: 0.2 } 
     }
   };
 
@@ -139,7 +124,7 @@ function MenuDropdown({ onClose }: { onClose: () => void }) {
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="absolute top-full right-0 mt-4 w-64 bg-transparent z-40 origin-top-right perspective-1000"
+      className="absolute top-full right-0 mt-4 w-64 bg-transparent z-40 origin-top-right"
     >
       <div className="flex flex-col gap-1.5 p-2 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 shadow-2xl">
         {menuItems.map((item) => (
@@ -147,7 +132,6 @@ function MenuDropdown({ onClose }: { onClose: () => void }) {
             key={item.id}
             href={`#${item.id}`}
             variants={itemVariants}
-            style={{ transformStyle: "preserve-3d" }}
             onClick={(e) => {
               e.preventDefault();
               onClose();
@@ -158,12 +142,17 @@ function MenuDropdown({ onClose }: { onClose: () => void }) {
               }
             }}
             className={`
-              relative flex items-center justify-between px-6 py-4 rounded-xl transition-all duration-300 group
-              ${item.active ? 'bg-white text-black shadow-lg' : 'bg-black/80 text-white hover:bg-black hover:scale-[1.02]'}
+              relative flex items-center justify-between px-6 py-4 rounded-xl transition-all duration-300 group overflow-hidden
+              ${item.active ? 'bg-white text-black shadow-lg' : 'bg-black/80 text-white hover:bg-black'}
             `}
           >
-            {/* 3D Side/Bottom faces for brick effect - simplistic approach via shadow/border */}
-            <span className="font-display font-bold tracking-wider text-sm relative z-10">{item.label}</span>
+            {/* Slot Machine Text Effect */}
+            <div className="relative h-5 overflow-hidden font-display font-bold tracking-wider text-sm z-10">
+              <div className="flex flex-col transition-transform duration-300 group-hover:-translate-y-1/2">
+                <span className="h-5 flex items-center">{item.label}</span>
+                <span className="h-5 flex items-center">{item.label}</span>
+              </div>
+            </div>
             
             <span className="flex items-center justify-center w-6 h-6 relative z-10">
               {item.active ? (
