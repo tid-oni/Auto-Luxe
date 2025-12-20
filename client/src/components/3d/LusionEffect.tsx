@@ -1,7 +1,7 @@
 import { useRef, useMemo } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { useScroll } from "framer-motion";
+import LazyCanvas from "@/components/LazyCanvas";
 
 // Lusion-inspired effect: A flow of digital energy/particles
 // Uses a lot of small particles that move in a flow field
@@ -102,6 +102,14 @@ function EnergyField() {
     }
   }, []);
 
+  const geometry = useMemo(() => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
+    geo.setAttribute('aRandomness', new THREE.BufferAttribute(randomness, 3));
+    return geo;
+  }, [positions, scales, randomness]);
+
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
@@ -118,21 +126,7 @@ function EnergyField() {
   });
 
   return (
-    <points ref={pointsRef}>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
-        />
-        <bufferAttribute
-          attach="attributes-aScale"
-          args={[scales, 1]}
-        />
-        <bufferAttribute
-          attach="attributes-aRandomness"
-          args={[randomness, 3]}
-        />
-      </bufferGeometry>
+    <points ref={pointsRef} geometry={geometry}>
       <shaderMaterial
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
@@ -148,10 +142,10 @@ function EnergyField() {
 export default function LusionEffect() {
   return (
     <div className="absolute inset-0 w-full h-full -z-10 opacity-70 pointer-events-none">
-      <Canvas camera={{ position: [0, 0, 8], fov: 45 }}>
+      <LazyCanvas camera={{ position: [0, 0, 8], fov: 45 }}>
         <EnergyField />
         <fog attach="fog" args={['#000', 5, 20]} />
-      </Canvas>
+      </LazyCanvas>
     </div>
   );
 }
