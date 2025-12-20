@@ -1,6 +1,4 @@
 import Performance from "@/components/Performance";
-import Innovation from "@/components/Innovation";
-import Engineering from "@/components/Engineering";
 import GlobalReach from "@/components/GlobalReach";
 import About from "@/components/About";
 import Navbar from "@/components/Navbar";
@@ -32,9 +30,7 @@ export default function Home() {
           <MarqueeText text="PERFORMANCE • LUXURY • VELOCITY • PRECISION" />
           <CarShowcase />
           <Experience />
-          <Engineering />
           <Performance />
-          <Innovation />
           <GlobalReach />
           <About />
           
