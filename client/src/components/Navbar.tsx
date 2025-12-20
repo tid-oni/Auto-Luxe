@@ -32,10 +32,11 @@ export default function Navbar() {
           <Magnetic>
             <button 
               onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-              className="h-10 px-6 rounded-full border border-white/30 flex items-center gap-2 bg-transparent hover:bg-white hover:text-black transition-all duration-300 text-[10px] md:text-xs font-bold tracking-widest uppercase group cursor-hover backdrop-blur-sm"
+              className="relative h-10 px-6 rounded-full border border-white/30 flex items-center gap-2 bg-transparent overflow-hidden transition-all duration-300 text-[10px] md:text-xs font-bold tracking-widest uppercase group cursor-hover backdrop-blur-sm"
             >
-              <span>LET'S TALK</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 group-hover:bg-black transition-colors" />
+              <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-0" />
+              <span className="relative z-10 group-hover:text-black transition-colors duration-300">LET'S TALK</span>
+              <span className="relative z-10 w-1.5 h-1.5 rounded-full bg-green-500 group-hover:bg-black transition-colors duration-300" />
             </button>
           </Magnetic>
 
@@ -43,9 +44,10 @@ export default function Navbar() {
           <Magnetic>
             <button 
               onClick={() => setIsOpen(true)}
-              className="h-10 px-6 rounded-full border border-white/30 flex items-center bg-transparent hover:bg-white hover:text-black transition-all duration-300 text-[10px] md:text-xs font-bold tracking-widest uppercase cursor-hover backdrop-blur-sm"
+              className="relative h-10 px-6 rounded-full border border-white/30 flex items-center bg-transparent overflow-hidden transition-all duration-300 text-[10px] md:text-xs font-bold tracking-widest uppercase group cursor-hover backdrop-blur-sm"
             >
-              MENU ••
+              <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-0" />
+              <span className="relative z-10 group-hover:text-black transition-colors duration-300">MENU ••</span>
             </button>
           </Magnetic>
         </div>
