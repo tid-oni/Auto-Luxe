@@ -1,8 +1,8 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Mail, MapPin, Phone, Check, ArrowRight } from "lucide-react";
+import { Mail, MapPin, Phone, Check, ArrowDown } from "lucide-react";
 import { useState, useRef } from "react";
 import LiquidBackground from "@/components/3d/LiquidBackground";
-import ForwardWarp from "@/components/3d/ForwardWarp";
+import GeometricParticles from "@/components/3d/GeometricParticles";
 import RevealText from "@/components/RevealText";
 import Magnetic from "@/components/Magnetic";
 
@@ -181,7 +181,7 @@ export default function Contact() {
                   className="flex items-center justify-center gap-2 text-primary font-mono tracking-widest animate-pulse"
                 >
                   <span>SCROLL TO CONTINUE</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowDown className="w-4 h-4" />
                 </motion.div>
               </motion.div>
             )}
@@ -196,33 +196,57 @@ export default function Contact() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1, delay: 0.3 }}
-            className="h-screen bg-black relative flex items-center justify-center overflow-hidden"
+            className="min-h-screen bg-primary relative flex flex-col items-center justify-center overflow-hidden"
           >
-            <div className="absolute top-0 left-0 right-0 h-48 bg-gradient-to-b from-secondary to-transparent z-10 pointer-events-none" />
+            <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-secondary to-transparent z-10 pointer-events-none" />
             
             <div className="absolute inset-0 z-0">
-              <ForwardWarp />
+              <GeometricParticles />
             </div>
 
-            <div className="relative z-10 text-center px-4">
+            <div className="relative z-10 text-center px-4 flex flex-col items-center">
+              <motion.p
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5, duration: 0.8 }}
+                className="text-white/80 font-mono tracking-widest uppercase text-sm mb-8"
+              >
+                Thank you, {formData.name}. We'll be in touch soon.
+              </motion.p>
+              
               <motion.div
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.8, duration: 1, ease: [0.16, 1, 0.3, 1] }}
               >
-                <h2 className="text-5xl md:text-8xl font-display font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-b from-white to-white/50 tracking-tighter">
-                  YOUR JOURNEY
+                <h2 className="text-5xl md:text-8xl lg:text-9xl font-display font-bold text-white tracking-tight leading-none">
+                  Let's work
                 </h2>
-                <h2 className="text-5xl md:text-8xl font-display font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-b from-primary to-primary/50 tracking-tighter">
-                  BEGINS NOW
+                <h2 className="text-5xl md:text-8xl lg:text-9xl font-display font-bold text-white tracking-tight leading-none">
+                  together!
                 </h2>
-                <p className="text-xl md:text-2xl text-white/60 max-w-2xl mx-auto font-light">
-                  Get ready to experience automotive excellence like never before. We'll be in touch within 24 hours.
-                </p>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.2, duration: 0.8 }}
+                className="mt-16"
+              >
+                <Magnetic>
+                  <button 
+                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                    className="flex items-center gap-3 px-8 py-4 bg-white text-black rounded-full font-bold tracking-wide hover:scale-105 transition-transform cursor-hover"
+                  >
+                    <ArrowDown className="w-4 h-4 rotate-180" />
+                    <span>BACK TO TOP</span>
+                    <ArrowDown className="w-4 h-4 rotate-180" />
+                  </button>
+                </Magnetic>
               </motion.div>
             </div>
 
-            <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent z-10 pointer-events-none" />
+            <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-primary/50 to-transparent z-10 pointer-events-none" />
           </motion.section>
         )}
       </AnimatePresence>
