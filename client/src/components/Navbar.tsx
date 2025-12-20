@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Minus, X } from "lucide-react";
-import { useState } from "react";
+import { Minus, ChevronRight, Plus } from "lucide-react";
+import { useState, useEffect } from "react";
 import Magnetic from "@/components/Magnetic";
 
 export default function Navbar() {
@@ -9,7 +9,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 w-full z-50 px-6 md:px-12 py-8 flex justify-between items-start pointer-events-none text-white mix-blend-difference">
+      <nav className="fixed top-0 left-0 w-full z-50 px-6 md:px-12 py-8 flex justify-between items-start pointer-events-none mix-blend-difference text-white">
         {/* Logo */}
         <div className="pointer-events-auto">
           <Magnetic>
@@ -19,12 +19,14 @@ export default function Navbar() {
           </Magnetic>
         </div>
 
-        {/* Right Actions */}
-        <div className="flex items-center gap-3 pointer-events-auto">
-          {/* Minus Button - Just a visual element in Lusion usually, or minimizes something. We'll make it a decorative interaction for now or back/home. */}
+        {/* Right Actions - Grouped Together */}
+        <div className="flex items-center gap-4 pointer-events-auto">
+          {/* Wave/Minus Button */}
           <Magnetic>
-            <button className="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center bg-transparent hover:bg-white hover:text-black transition-all duration-300 group cursor-hover backdrop-blur-sm">
-              <Minus className="w-4 h-4" />
+            <button className="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-transform duration-300 cursor-hover shadow-lg">
+               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
+                 <path d="M2 12C2 12 5 8 8 8C11 8 11 16 14 16C17 16 20 12 22 12" />
+               </svg>
             </button>
           </Magnetic>
 
@@ -32,115 +34,89 @@ export default function Navbar() {
           <Magnetic>
             <button 
               onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-              className="relative h-10 px-6 rounded-full border border-white/30 flex items-center gap-2 bg-transparent overflow-hidden transition-all duration-300 text-[10px] md:text-xs font-bold tracking-widest uppercase group cursor-hover backdrop-blur-sm"
+              className="h-12 px-8 rounded-full bg-[#1a1b1e] text-white flex items-center gap-3 hover:scale-105 transition-transform duration-300 shadow-lg cursor-hover"
             >
-              <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-0" />
-              <span className="relative z-10 group-hover:text-black transition-colors duration-300">LET'S TALK</span>
-              <span className="relative z-10 w-1.5 h-1.5 rounded-full bg-green-500 group-hover:bg-black transition-colors duration-300" />
+              <span className="text-xs font-bold tracking-widest uppercase">LET'S TALK</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-white" />
             </button>
           </Magnetic>
 
-          {/* Menu Button */}
-          <Magnetic>
-            <button 
-              onClick={() => setIsOpen(true)}
-              className="relative h-10 px-6 rounded-full border border-white/30 flex items-center bg-transparent overflow-hidden transition-all duration-300 text-[10px] md:text-xs font-bold tracking-widest uppercase group cursor-hover backdrop-blur-sm"
-            >
-              <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-0" />
-              <span className="relative z-10 group-hover:text-black transition-colors duration-300">MENU ••</span>
-            </button>
-          </Magnetic>
+          {/* Menu Button Container with Dropdown */}
+          <div className="relative">
+            <Magnetic>
+              <button 
+                onClick={() => setIsOpen(!isOpen)}
+                className="h-12 px-8 rounded-full bg-white text-black flex items-center gap-3 hover:scale-105 transition-transform duration-300 shadow-lg cursor-hover z-50 relative"
+              >
+                <span className="text-xs font-bold tracking-widest uppercase w-12 text-center">
+                  {isOpen ? "CLOSE" : "MENU"}
+                </span>
+                <span className="font-bold text-lg leading-none mb-1">
+                  {isOpen ? ":" : "••"}
+                </span>
+              </button>
+            </Magnetic>
+
+            {/* Dropdown Menu */}
+            <AnimatePresence>
+              {isOpen && (
+                <MenuDropdown onClose={() => setIsOpen(false)} />
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </nav>
-
-      {/* Full Screen Menu Overlay */}
-      <AnimatePresence>
-        {isOpen && (
-           <MenuOverlay onClose={() => setIsOpen(false)} />
-        )}
-      </AnimatePresence>
     </>
   );
 }
 
-function MenuOverlay({ onClose }: { onClose: () => void }) {
+function MenuDropdown({ onClose }: { onClose: () => void }) {
   const menuItems = [
-    { label: "FLEET", id: "fleet" },
-    { label: "EXPERIENCE", id: "experience" },
-    { label: "PERFORMANCE", id: "performance" },
-    { label: "ABOUT", id: "about" },
+    { label: "HOME", id: "home", active: true },
+    { label: "ABOUT US", id: "about" },
+    { label: "PROJECTS", id: "fleet" }, // "Projects" maps to Fleet/Work
     { label: "CONTACT", id: "contact" }
   ];
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-[60] bg-black text-white flex flex-col"
+      initial={{ opacity: 0, y: -20, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -20, scale: 0.95 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="absolute top-full right-0 mt-4 w-64 bg-white rounded-2xl shadow-2xl overflow-hidden p-2 z-40 origin-top-right"
     >
-      {/* Menu Header */}
-      <div className="w-full px-6 md:px-12 py-8 flex justify-between items-start">
-        <span className="text-xl md:text-2xl font-bold font-display tracking-wider text-white/50">LUSION</span>
-        <Magnetic>
-          <button 
-            onClick={onClose}
-            className="h-10 px-6 rounded-full border border-white/20 flex items-center gap-2 bg-white text-black hover:bg-transparent hover:text-white hover:border-white/50 transition-all duration-300 text-[10px] md:text-xs font-bold tracking-widest uppercase cursor-hover"
+      <div className="flex flex-col gap-1">
+        {menuItems.map((item) => (
+          <a
+            key={item.id}
+            href={`#${item.id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              onClose();
+              if (item.id === 'home') {
+                 window.scrollTo({ top: 0, behavior: 'smooth' });
+              } else {
+                 document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' });
+              }
+            }}
+            className={`
+              relative flex items-center justify-between px-6 py-4 rounded-xl transition-all duration-200 group
+              ${item.active ? 'bg-[#E5E7EB] text-black' : 'hover:bg-gray-100 text-black'}
+            `}
           >
-            CLOSE <X className="w-3 h-3" />
-          </button>
-        </Magnetic>
-      </div>
-
-      {/* Menu Links */}
-      <div className="flex-1 flex flex-col justify-center px-6 md:px-12">
-        <div className="max-w-7xl mx-auto w-full">
-           {menuItems.map((item, index) => (
-             <motion.div 
-               key={item.id}
-               initial={{ y: 50, opacity: 0 }}
-               animate={{ y: 0, opacity: 1 }}
-               exit={{ y: 50, opacity: 0 }}
-               transition={{ duration: 0.5, delay: 0.1 + index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-               className="border-b border-white/10 group"
-             >
-               <a 
-                 href={`#${item.id}`}
-                 onClick={(e) => {
-                   e.preventDefault();
-                   onClose();
-                   // Wait for exit animation
-                   setTimeout(() => {
-                     document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' });
-                   }, 500);
-                 }}
-                 className="block py-8 md:py-12 relative overflow-hidden"
-               >
-                 <div className="flex items-baseline justify-between group-hover:translate-x-4 transition-transform duration-500 ease-out">
-                   <span className="text-4xl md:text-7xl font-display font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-white to-white/50 group-hover:to-white transition-all">
-                     {item.label}
-                   </span>
-                   <span className="text-xs font-mono text-white/30 group-hover:text-primary transition-colors">
-                     0{index + 1}
-                   </span>
-                 </div>
-               </a>
-             </motion.div>
-           ))}
-        </div>
-      </div>
-
-      {/* Menu Footer */}
-      <div className="px-6 md:px-12 py-8 flex justify-between items-end text-xs text-white/30 font-mono uppercase">
-        <div className="flex gap-8">
-           <a href="#" className="hover:text-white transition-colors">Instagram</a>
-           <a href="#" className="hover:text-white transition-colors">Twitter</a>
-           <a href="#" className="hover:text-white transition-colors">LinkedIn</a>
-        </div>
-        <div>
-          © 2024 LUSION
-        </div>
+            <span className="font-display font-bold tracking-wider text-sm">{item.label}</span>
+            
+            {/* Active/Hover Indicator */}
+            <span className="flex items-center justify-center w-6 h-6">
+              {item.active ? (
+                <ChevronRight className="w-4 h-4" />
+              ) : (
+                <span className="w-1.5 h-1.5 rounded-full bg-black opacity-0 group-hover:opacity-100 transition-opacity" />
+              )}
+            </span>
+          </a>
+        ))}
       </div>
     </motion.div>
   );
