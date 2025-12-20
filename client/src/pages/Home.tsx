@@ -15,7 +15,7 @@ import Preloader from "@/components/Preloader";
 import ScrollProgress from "@/components/ScrollProgress";
 import RevealText from "@/components/RevealText";
 
-import GeometricParticles from "@/components/3d/GeometricParticles";
+import FluidBlob from "@/components/3d/FluidBlob";
 
 export default function Home() {
   return (
@@ -36,30 +36,30 @@ export default function Home() {
           <GlobalReach />
           <About />
           
-          <section className="min-h-screen flex flex-col items-center justify-center bg-primary relative overflow-hidden">
+          <section className="min-h-screen flex flex-col items-center justify-center bg-black relative overflow-hidden">
             {/* Gradient Blend - Top */}
             <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-black to-transparent z-20 pointer-events-none" />
             
             <div className="absolute inset-0 z-0">
-              <GeometricParticles />
+              <FluidBlob />
             </div>
 
-            <div className="text-center z-10 px-4 flex flex-col items-center">
+            <div className="text-center z-10 px-4 flex flex-col items-center pointer-events-none">
               <p className="text-white/80 font-mono tracking-widest uppercase text-sm mb-8">
                 IS YOUR DREAM CAR READY TO GO WILD?
               </p>
               
-              <h2 className="text-5xl md:text-8xl lg:text-9xl font-display font-bold text-white tracking-tight leading-none mb-4">
+              <h2 className="text-5xl md:text-8xl lg:text-9xl font-display font-bold text-white tracking-tight leading-none mb-4 drop-shadow-2xl">
                 Let's work
               </h2>
-              <h2 className="text-5xl md:text-8xl lg:text-9xl font-display font-bold text-white tracking-tight leading-none mb-12">
+              <h2 className="text-5xl md:text-8xl lg:text-9xl font-display font-bold text-white tracking-tight leading-none mb-12 drop-shadow-2xl">
                 together!
               </h2>
               
               <Magnetic>
                 <button 
                   onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="flex items-center gap-3 px-8 py-4 bg-white text-black rounded-full font-bold tracking-wide hover:scale-105 transition-transform cursor-hover"
+                  className="flex items-center gap-3 px-8 py-4 bg-white text-black rounded-full font-bold tracking-wide hover:scale-105 transition-transform cursor-hover pointer-events-auto"
                 >
                   <span>↓</span>
                   <span>CONTINUE TO SCROLL</span>
@@ -69,7 +69,7 @@ export default function Home() {
             </div>
             
             {/* Gradient Blend - Bottom */}
-            <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-primary/50 to-transparent z-20 pointer-events-none" />
+            <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent z-20 pointer-events-none" />
           </section>
 
           <Contact />
