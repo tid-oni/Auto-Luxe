@@ -23,19 +23,11 @@ export default function About() {
           viewport={{ once: true }}
           className="flex-1 relative h-[600px] w-full"
         >
-          {/* Glass Effect Card instead of Distorted Image for cleaner look over SilkFlow */}
-          <div className="absolute inset-0 bg-white/5 backdrop-blur-sm border border-white/10 p-8 flex flex-col justify-end overflow-hidden group">
-             <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10" />
-             <img 
-               src="https://images.unsplash.com/photo-1542282088-fe8426682b8f?q=80&w=1000&auto=format&fit=crop" 
-               className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-1000 ease-out" 
-               alt="Luxury Car"
-             />
-             
-             <div className="relative z-20">
-               <div className="text-6xl font-display font-bold text-white mb-2">10+</div>
-               <div className="text-sm font-mono uppercase tracking-widest text-white/70">Years of Excellence</div>
-             </div>
+          <DistortedImage src="https://images.unsplash.com/photo-1542282088-fe8426682b8f?q=80&w=1000&auto=format&fit=crop" />
+          
+          <div className="absolute -bottom-8 -right-8 w-64 h-64 bg-secondary p-8 border border-white/10 hidden md:flex flex-col justify-center backdrop-blur-md bg-opacity-80">
+            <div className="text-4xl font-display font-bold text-primary mb-2">10+</div>
+            <div className="text-sm font-mono uppercase tracking-widest text-muted-foreground">Years of Excellence</div>
           </div>
         </motion.div>
 
@@ -43,18 +35,18 @@ export default function About() {
           initial={{ opacity: 0, x: 50 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
-          className="flex-1 space-y-8 bg-black/50 backdrop-blur-xl p-8 md:p-12 border border-white/5"
+          className="flex-1 space-y-8"
         >
           <RevealText 
             text="BEYOND TRANSPORTATION" 
-            className="text-4xl md:text-7xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-br from-white via-white to-white/50"
+            className="text-4xl md:text-7xl font-display font-bold"
             as="h2"
           />
           
-          <p className="text-lg text-white/70 leading-relaxed">
+          <p className="text-lg text-muted-foreground leading-relaxed">
             Lusion Cars wasn't founded to just rent cars. We were founded to provide access to automotive art. Our fleet is curated not by price, but by emotion.
           </p>
-          <p className="text-lg text-white/70 leading-relaxed">
+          <p className="text-lg text-muted-foreground leading-relaxed">
             From the raw mechanical feel of a Porsche GT3 to the refined grand touring of a Bentley, every vehicle in our collection tells a story. We invite you to be part of the next chapter.
           </p>
           
