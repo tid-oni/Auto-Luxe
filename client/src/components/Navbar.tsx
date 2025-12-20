@@ -34,17 +34,17 @@ export default function Navbar() {
                  className="w-5 h-5"
                >
                  <motion.path 
-                   d="M2 12C2 12 5 8 8 8C11 8 11 16 14 16C17 16 20 12 22 12"
+                   d="M2 12 Q8 4 12 12 T22 12"
                    animate={{ 
                      d: [
-                       "M2 12C2 12 5 8 8 8C11 8 11 16 14 16C17 16 20 12 22 12",
-                       "M2 12C2 12 5 16 8 16C11 16 11 8 14 8C17 8 20 12 22 12",
-                       "M2 12C2 12 5 8 8 8C11 8 11 16 14 16C17 16 20 12 22 12"
+                       "M2 12 Q8 4 12 12 T22 12",
+                       "M2 12 Q8 20 12 12 T22 12"
                      ] 
                    }}
                    transition={{ 
-                     duration: 2, 
+                     duration: 1, 
                      repeat: Infinity, 
+                     repeatType: "reverse",
                      ease: "easeInOut" 
                    }}
                  />
