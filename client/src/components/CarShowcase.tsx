@@ -8,7 +8,6 @@ import lamboImg from "@assets/generated_images/orange_lamborghini_huracan_side_p
 import RevealText from "@/components/RevealText";
 import ParallaxCard from "@/components/ParallaxCard";
 import Magnetic from "@/components/Magnetic";
-import DigitalTunnel from "@/components/3d/DigitalTunnel";
 
 const cars = [
   {
@@ -64,8 +63,8 @@ const cars = [
 export default function CarShowcase() {
   return (
     <section id="fleet" className="py-32 px-4 md:px-12 bg-background relative z-10 overflow-hidden">
-      <DigitalTunnel />
-      <div className="max-w-7xl mx-auto">
+      <div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black z-0" />
+      <div className="max-w-7xl mx-auto relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
