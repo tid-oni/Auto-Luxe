@@ -1,8 +1,7 @@
 import { useRef, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Environment } from "@react-three/drei";
-import LazyCanvas from "@/components/LazyCanvas";
 
 // Refined Digital Tunnel - More cinematic, less "gamey"
 // Focuses on speed lines and reflections
@@ -97,10 +96,10 @@ function TunnelLights() {
 export default function DigitalTunnel() {
   return (
     <div className="absolute inset-0 w-full h-full -z-10 pointer-events-none bg-black">
-      <LazyCanvas camera={{ position: [0, 0, 0], fov: 60 }}>
+      <Canvas camera={{ position: [0, 0, 0], fov: 60 }}>
         <fog attach="fog" args={['#000000', 5, 40]} />
         <TunnelLights />
-      </LazyCanvas>
+      </Canvas>
       <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black opacity-80" />
     </div>
   );

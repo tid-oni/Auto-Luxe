@@ -65,7 +65,7 @@ export default function CarShowcase() {
   return (
     <section id="fleet" className="py-32 px-4 md:px-12 bg-background relative z-10 overflow-hidden">
       <DigitalTunnel />
-      <div className="max-w-7xl mx-auto relative z-10">
+      <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}

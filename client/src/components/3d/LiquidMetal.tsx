@@ -1,8 +1,7 @@
 import { useRef, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { Vector2, Color } from "three";
 import * as THREE from "three";
-import LazyCanvas from "@/components/LazyCanvas";
 
 const vertexShader = `
   varying vec2 vUv;
@@ -139,9 +138,9 @@ function LiquidPlane() {
 export default function LiquidMetal() {
   return (
     <div className="absolute inset-0 w-full h-full">
-      <LazyCanvas camera={{ position: [0, 0, 2] }}>
+      <Canvas camera={{ position: [0, 0, 2] }}>
         <LiquidPlane />
-      </LazyCanvas>
+      </Canvas>
     </div>
   );
 }
