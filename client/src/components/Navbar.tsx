@@ -23,10 +23,32 @@ export default function Navbar() {
         <div className="flex items-center gap-4 pointer-events-auto">
           {/* Wave/Minus Button */}
           <Magnetic>
-            <button className="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-transform duration-300 cursor-hover shadow-lg">
-               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-                 <path d="M2 12C2 12 5 8 8 8C11 8 11 16 14 16C17 16 20 12 22 12" />
-               </svg>
+            <button className="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-transform duration-300 cursor-hover shadow-lg group">
+               <motion.svg 
+                 width="24" 
+                 height="24" 
+                 viewBox="0 0 24 24" 
+                 fill="none" 
+                 stroke="currentColor" 
+                 strokeWidth="2" 
+                 className="w-5 h-5"
+               >
+                 <motion.path 
+                   d="M2 12C2 12 5 8 8 8C11 8 11 16 14 16C17 16 20 12 22 12"
+                   animate={{ 
+                     d: [
+                       "M2 12C2 12 5 8 8 8C11 8 11 16 14 16C17 16 20 12 22 12",
+                       "M2 12C2 12 5 16 8 16C11 16 11 8 14 8C17 8 20 12 22 12",
+                       "M2 12C2 12 5 8 8 8C11 8 11 16 14 16C17 16 20 12 22 12"
+                     ] 
+                   }}
+                   transition={{ 
+                     duration: 2, 
+                     repeat: Infinity, 
+                     ease: "easeInOut" 
+                   }}
+                 />
+               </motion.svg>
             </button>
           </Magnetic>
 
