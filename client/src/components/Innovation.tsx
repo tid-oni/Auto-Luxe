@@ -5,93 +5,65 @@ import { useScroll, useTransform } from "framer-motion";
 
 const vertexShader = `
   uniform float uTime;
-  attribute float aSize;
-  attribute vec3 aRandomness;
-  varying vec3 vColor;
+  attribute float aSpeed;
+  attribute float aOffset;
   
   void main() {
     vec4 modelPosition = modelMatrix * vec4(position, 1.0);
     
-    // Twist effect based on height
-    float angle = modelPosition.y * 0.5 + uTime * 0.2;
-    float s = sin(angle);
-    float c = cos(angle);
-    
-    // Rotate around Y axis
-    float x = modelPosition.x * c - modelPosition.z * s;
-    float z = modelPosition.x * s + modelPosition.z * c;
-    
-    modelPosition.x = x;
+    // Animate along Z axis
+    float z = mod(modelPosition.z + uTime * aSpeed * 5.0 + aOffset, 20.0) - 10.0;
     modelPosition.z = z;
     
-    // Add some noise movement
-    modelPosition.x += sin(uTime + aRandomness.x * 10.0) * 0.1;
-    modelPosition.y += cos(uTime + aRandomness.y * 10.0) * 0.1;
-    modelPosition.z += sin(uTime + aRandomness.z * 10.0) * 0.1;
+    // Wavy movement based on Z to simulate wind moving over a surface
+    float y = sin(z * 0.5 + uTime) * 0.2;
+    // Push particles up if they are near the center (simulating flowing over an object)
+    float dist = length(modelPosition.xy);
+    if (dist < 2.0) {
+       y += (2.0 - dist) * 0.5;
+    }
+    modelPosition.y += y;
     
     vec4 viewPosition = viewMatrix * modelPosition;
     gl_Position = projectionMatrix * viewPosition;
     
-    gl_PointSize = aSize * (100.0 / -viewPosition.z);
-    
-    // Color gradient based on height
-    vec3 color1 = vec3(0.1, 0.5, 1.0); // Blue
-    vec3 color2 = vec3(1.0, 0.2, 0.5); // Pink
-    
-    float mixStrength = (modelPosition.y + 5.0) / 10.0;
-    vColor = mix(color1, color2, mixStrength);
+    gl_PointSize = 2.0 * (10.0 / -viewPosition.z);
   }
 `;
 
 const fragmentShader = `
-  varying vec3 vColor;
-  
   void main() {
     float strength = distance(gl_PointCoord, vec2(0.5));
     strength = 1.0 - strength;
     strength = pow(strength, 3.0);
     
-    gl_FragColor = vec4(vColor, strength);
+    // Aerodynamic smoke color (White/Blue-ish)
+    vec3 color = vec3(0.8, 0.9, 1.0);
+    
+    gl_FragColor = vec4(color, strength * 0.5);
   }
 `;
 
-function DNAHelix() {
-  const count = 4000;
+function Streamlines() {
+  const count = 2000;
   const positions = useMemo(() => new Float32Array(count * 3), []);
-  const sizes = useMemo(() => new Float32Array(count), []);
-  const randomness = useMemo(() => new Float32Array(count * 3), []);
+  const speeds = useMemo(() => new Float32Array(count), []);
+  const offsets = useMemo(() => new Float32Array(count), []);
   
   useMemo(() => {
     for (let i = 0; i < count; i++) {
       const i3 = i * 3;
       
-      // Create a double helix shape
-      const radius = 2 + Math.random() * 0.5;
-      const angle = (i / count) * Math.PI * 8; // 4 full turns
+      // Creating a tunnel/flow shape
+      const radius = 1 + Math.random() * 3;
+      const angle = Math.random() * Math.PI * 2;
       
-      // Strand 1
-      if (i < count / 2) {
-        positions[i3] = Math.cos(angle) * radius;
-        positions[i3 + 1] = (i / (count/2) - 0.5) * 10;
-        positions[i3 + 2] = Math.sin(angle) * radius;
-      } 
-      // Strand 2
-      else {
-        positions[i3] = Math.cos(angle + Math.PI) * radius;
-        positions[i3 + 1] = ((i - count/2) / (count/2) - 0.5) * 10;
-        positions[i3 + 2] = Math.sin(angle + Math.PI) * radius;
-      }
+      positions[i3] = Math.cos(angle) * radius; // x
+      positions[i3 + 1] = Math.sin(angle) * radius * 0.5; // y (flattened)
+      positions[i3 + 2] = (Math.random() - 0.5) * 20; // z
       
-      // Random spread
-      positions[i3] += (Math.random() - 0.5) * 0.5;
-      positions[i3 + 1] += (Math.random() - 0.5) * 0.5;
-      positions[i3 + 2] += (Math.random() - 0.5) * 0.5;
-      
-      sizes[i] = Math.random();
-      
-      randomness[i3] = Math.random();
-      randomness[i3 + 1] = Math.random();
-      randomness[i3 + 2] = Math.random();
+      speeds[i] = 0.5 + Math.random() * 0.5;
+      offsets[i] = Math.random() * 20;
     }
   }, []);
   
@@ -111,12 +83,12 @@ function DNAHelix() {
           args={[positions, 3]}
         />
         <bufferAttribute
-          attach="attributes-aSize"
-          args={[sizes, 1]}
+          attach="attributes-aSpeed"
+          args={[speeds, 1]}
         />
         <bufferAttribute
-          attach="attributes-aRandomness"
-          args={[randomness, 3]}
+          attach="attributes-aOffset"
+          args={[offsets, 1]}
         />
       </bufferGeometry>
       <shaderMaterial
@@ -137,18 +109,18 @@ function DNAHelix() {
 export default function Innovation() {
   return (
     <section className="h-screen bg-black relative flex items-center justify-center overflow-hidden">
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 opacity-50">
         <Canvas camera={{ position: [0, 0, 8], fov: 45 }}>
-          <DNAHelix />
+          <Streamlines />
         </Canvas>
       </div>
       
       <div className="relative z-10 text-center pointer-events-none mix-blend-screen">
-        <h2 className="text-6xl md:text-9xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-b from-white to-black tracking-tighter mb-4">
-          INNOVATION
+        <h2 className="text-6xl md:text-9xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-500 tracking-tighter mb-4">
+          AERODYNAMICS
         </h2>
         <p className="text-xl md:text-2xl text-white/70 font-mono tracking-widest uppercase">
-          Engineering The Future
+          Sculpted By The Wind
         </p>
       </div>
     </section>
