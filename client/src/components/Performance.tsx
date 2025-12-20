@@ -19,6 +19,10 @@ export default function Performance() {
         <LiquidMetal />
       </motion.div>
 
+      {/* Gradient masks for smooth transitions */}
+      <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-black to-transparent z-0 pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-black to-transparent z-0 pointer-events-none" />
+
       <div className="relative z-10 container mx-auto px-4">
         {/* The Liquid Text Effect */}
         <div className="relative flex flex-col items-center justify-center">
