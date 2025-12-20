@@ -13,11 +13,17 @@ export default function Performance() {
   const y = useTransform(scrollYProgress, [0, 1], [-100, 100]);
 
   return (
-    <section ref={containerRef} className="relative min-h-[80vh] bg-black flex items-center justify-center overflow-hidden pt-24 pb-0">
+    <section ref={containerRef} className="relative min-h-[80vh] bg-black flex items-center justify-center overflow-hidden py-24">
+      {/* Gradient Blend - Top */}
+      <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-black to-transparent z-10 pointer-events-none" />
+      
       {/* Background with slight parallax */}
       <motion.div style={{ y }} className="absolute inset-0 z-0 opacity-40">
         <LiquidMetal />
       </motion.div>
+
+      {/* Gradient Blend - Bottom */}
+      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent z-10 pointer-events-none" />
 
       <div className="relative z-10 container mx-auto px-4">
         {/* The Liquid Text Effect */}

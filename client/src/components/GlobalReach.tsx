@@ -130,7 +130,10 @@ function GlobeParticles() {
 
 export default function GlobalReach() {
   return (
-    <section className="h-screen bg-black relative flex items-center justify-center overflow-hidden -mt-24">
+    <section className="h-screen bg-black relative flex items-center justify-center overflow-hidden">
+      {/* Gradient Blend - Top */}
+      <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-black to-transparent z-10 pointer-events-none" />
+      
       <div className="absolute inset-0 z-0">
         <Canvas camera={{ position: [0, 0, 8], fov: 45 }}>
           <GlobeParticles />
