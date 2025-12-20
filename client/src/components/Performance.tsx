@@ -14,10 +14,8 @@ export default function Performance() {
 
   return (
     <section ref={containerRef} className="relative min-h-[80vh] bg-black flex items-center justify-center overflow-hidden py-24">
-      {/* Background with slight parallax */}
-      <motion.div style={{ y }} className="absolute inset-0 z-0 opacity-40">
-        <LiquidMetal />
-      </motion.div>
+      {/* Background with subtle gradient instead of heavy WebGL */}
+      <motion.div style={{ y }} className="absolute inset-0 z-0 opacity-20 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/20 via-black to-black" />
 
       {/* Gradient masks for smooth transitions */}
       <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-black to-transparent z-0 pointer-events-none" />
