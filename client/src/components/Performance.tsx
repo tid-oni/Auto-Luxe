@@ -13,7 +13,7 @@ export default function Performance() {
   const y = useTransform(scrollYProgress, [0, 1], [-100, 100]);
 
   return (
-    <section ref={containerRef} className="relative min-h-[80vh] bg-black flex items-center justify-center overflow-hidden py-24">
+    <section ref={containerRef} className="relative min-h-[80vh] bg-black flex items-center justify-center overflow-hidden pt-24 pb-0">
       {/* Background with slight parallax */}
       <motion.div style={{ y }} className="absolute inset-0 z-0 opacity-40">
         <LiquidMetal />

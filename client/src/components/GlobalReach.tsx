@@ -29,7 +29,25 @@ const vertexShader = `
     
     // Color based on position (Day/Night side simulation)
     float light = dot(normalize(modelPosition.xyz), normalize(vec3(1.0, 0.5, 1.0)));
-    vColor = mix(vec3(0.1, 0.1, 0.3), vec3(0.5, 0.8, 1.0), light * 0.5 + 0.5);
+    float t = light * 0.5 + 0.5; // 0 to 1 range
+    
+    // Liquid Metal Flame Gradient Colors
+    vec3 c1 = vec3(0.05, 0.0, 0.1); // Deep Purple/Black Base
+    vec3 c2 = vec3(1.0, 0.3, 0.0); // Vibrant Orange/Red
+    vec3 c3 = vec3(0.0, 0.5, 1.0); // Electric Blue
+    vec3 c4 = vec3(1.0, 0.8, 0.2); // Glowing Yellow/Gold
+    
+    vec3 color;
+    // Multi-stop gradient mixing
+    if (t < 0.33) {
+      color = mix(c1, c2, t * 3.0);
+    } else if (t < 0.66) {
+      color = mix(c2, c3, (t - 0.33) * 3.0);
+    } else {
+      color = mix(c3, c4, (t - 0.66) * 3.0);
+    }
+    
+    vColor = color;
   }
 `;
 
@@ -112,7 +130,7 @@ function GlobeParticles() {
 
 export default function GlobalReach() {
   return (
-    <section className="h-screen bg-black relative flex items-center justify-center overflow-hidden">
+    <section className="h-screen bg-black relative flex items-center justify-center overflow-hidden -mt-24">
       <div className="absolute inset-0 z-0">
         <Canvas camera={{ position: [0, 0, 8], fov: 45 }}>
           <GlobeParticles />
