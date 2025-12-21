@@ -1,0 +1,69 @@
+{
+  "Files": [
+    {
+      "Id": "/home/runner/workspace/Backend/LusionCars/wwwroot/assets/black_audi_r8_side_profile_dark_background-DY_crC09.png",
+      "PackagePath": "staticwebassets/assets/black_audi_r8_side_profile_dark_background-DY_crC09.png"
+    },
+    {
+      "Id": "/home/runner/workspace/Backend/LusionCars/wwwroot/assets/blue_mclaren_720s_side_profile_dark_background-DxcQRAdJ.png",
+      "PackagePath": "staticwebassets/assets/blue_mclaren_720s_side_profile_dark_background-DxcQRAdJ.png"
+    },
+    {
+      "Id": "/home/runner/workspace/Backend/LusionCars/wwwroot/assets/dark_cinematic_matte_black_lamborghini_hero_shot-BfdHql9q.png",
+      "PackagePath": "staticwebassets/assets/dark_cinematic_matte_black_lamborghini_hero_shot-BfdHql9q.png"
+    },
+    {
+      "Id": "/home/runner/workspace/Backend/LusionCars/wwwroot/assets/index-ByNbVoAS.js",
+      "PackagePath": "staticwebassets/assets/index-ByNbVoAS.js"
+    },
+    {
+      "Id": "/home/runner/workspace/Backend/LusionCars/wwwroot/assets/index-Dw0H6mzw.css",
+      "PackagePath": "staticwebassets/assets/index-Dw0H6mzw.css"
+    },
+    {
+      "Id": "/home/runner/workspace/Backend/LusionCars/wwwroot/assets/orange_lamborghini_huracan_side_profile_dark_background-pAqvRHlB.png",
+      "PackagePath": "staticwebassets/assets/orange_lamborghini_huracan_side_profile_dark_background-pAqvRHlB.png"
+    },
+    {
+      "Id": "/home/runner/workspace/Backend/LusionCars/wwwroot/assets/red_ferrari_f8_tributo_side_profile_dark_background-CHP4pZdn.png",
+      "PackagePath": "staticwebassets/assets/red_ferrari_f8_tributo_side_profile_dark_background-CHP4pZdn.png"
+    },
+    {
+      "Id": "/home/runner/workspace/Backend/LusionCars/wwwroot/assets/silver_mercedes_amg_gt_side_profile_dark_background-YyzgVJYN.png",
+      "PackagePath": "staticwebassets/assets/silver_mercedes_amg_gt_side_profile_dark_background-YyzgVJYN.png"
+    },
+    {
+      "Id": "/home/runner/workspace/Backend/LusionCars/wwwroot/assets/white_porsche_911_gt3_side_profile_dark_background-CgItoyCs.png",
+      "PackagePath": "staticwebassets/assets/white_porsche_911_gt3_side_profile_dark_background-CgItoyCs.png"
+    },
+    {
+      "Id": "/home/runner/workspace/Backend/LusionCars/wwwroot/favicon.png",
+      "PackagePath": "staticwebassets/favicon.png"
+    },
+    {
+      "Id": "/home/runner/workspace/Backend/LusionCars/wwwroot/index.html",
+      "PackagePath": "staticwebassets/index.html"
+    },
+    {
+      "Id": "/home/runner/workspace/Backend/LusionCars/wwwroot/opengraph.jpg",
+      "PackagePath": "staticwebassets/opengraph.jpg"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.LusionCars.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.build.LusionCars.props",
+      "PackagePath": "build\\LusionCars.props"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.buildMultiTargeting.LusionCars.props",
+      "PackagePath": "buildMultiTargeting\\LusionCars.props"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.buildTransitive.LusionCars.props",
+      "PackagePath": "buildTransitive\\LusionCars.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

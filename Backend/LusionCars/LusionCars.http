@@ -1,0 +1,6 @@
+@LusionCars_HostAddress = http://localhost:5189
+
+GET {{LusionCars_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
