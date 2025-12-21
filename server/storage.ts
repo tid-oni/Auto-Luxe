@@ -108,17 +108,18 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .select({
         carId: reservations.carId,
-        carName: cars.name,
+        carName: sql<string>`COALESCE(${cars.brand} || ' ' || ${cars.model}, 'Deleted Car')`,
         count: sql<number>`count(*)::int`,
       })
       .from(reservations)
       .leftJoin(cars, eq(reservations.carId, cars.id))
-      .groupBy(reservations.carId, cars.name)
-      .orderBy(desc(sql`count(*)`));
+      .groupBy(reservations.carId, cars.brand, cars.model)
+      .orderBy(desc(sql`count(*)`))
+      .limit(10);
     
     return result.map(r => ({
       carId: r.carId,
-      carName: r.carName || "Unknown Car",
+      carName: r.carName,
       count: r.count,
     }));
   }

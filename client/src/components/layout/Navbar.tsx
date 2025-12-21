@@ -1,19 +1,21 @@
 import { Link } from "wouter";
 import { motion, AnimatePresence, Variants } from "framer-motion";
-import { ChevronRight, LogOut, User } from "lucide-react";
+import { ChevronRight, User } from "lucide-react";
 import { useState } from "react";
 import Magnetic from "@/components/effects/Magnetic";
 import { useAuth } from "@/hooks/use-auth";
 import AuthModal from "@/components/effects/AuthModal";
+import UserProfileModal from "@/pages/UserProfile";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   const handleWaveClick = () => {
     if (isAuthenticated) {
-      logout();
+      setShowProfileModal(true);
     } else {
       setShowAuthModal(true);
     }
@@ -34,7 +36,7 @@ export default function Navbar() {
           <Magnetic>
             <button 
               onClick={handleWaveClick}
-              data-testid={isAuthenticated ? "button-logout" : "button-login"}
+              data-testid={isAuthenticated ? "button-profile" : "button-login"}
               className="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-transform duration-300 cursor-hover shadow-lg group relative overflow-hidden"
             >
               {isLoading ? (
@@ -48,11 +50,10 @@ export default function Navbar() {
                   {user?.profileImageUrl ? (
                     <img src={user.profileImageUrl} alt="" className="w-full h-full rounded-full object-cover" />
                   ) : (
-                    <User className="w-5 h-5" />
+                    <span className="text-sm font-bold">
+                      {user?.firstName?.[0] || user?.email?.[0] || "U"}
+                    </span>
                   )}
-                  <div className="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <LogOut className="w-5 h-5 text-white" />
-                  </div>
                 </>
               ) : (
                 <motion.svg 
@@ -122,6 +123,11 @@ export default function Navbar() {
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
         message="Sign in to unlock premium features"
+      />
+
+      <UserProfileModal
+        isOpen={showProfileModal}
+        onClose={() => setShowProfileModal(false)}
       />
     </>
   );

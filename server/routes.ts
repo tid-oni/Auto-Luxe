@@ -191,15 +191,23 @@ export async function registerRoutes(
   });
 
   // Admin: Update contact status (accept/reject)
+  const statusUpdateSchema = z.object({
+    status: z.enum(["pending", "accepted", "rejected"]),
+    adminResponse: z.string().optional(),
+  });
+
   app.patch("/api/admin/contacts/:id", requireAdminAuth, async (req, res) => {
     try {
-      const { status, adminResponse } = req.body;
-      const contact = await storage.updateContactStatus(req.params.id, status, adminResponse);
+      const validated = statusUpdateSchema.parse(req.body);
+      const contact = await storage.updateContactStatus(req.params.id, validated.status, validated.adminResponse);
       if (!contact) {
         return res.status(404).json({ error: "Contact not found" });
       }
       res.json(contact);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
       res.status(500).json({ error: "Failed to update contact" });
     }
   });
@@ -217,13 +225,16 @@ export async function registerRoutes(
   // Admin: Update reservation status (accept/reject)
   app.patch("/api/admin/reservations/:id", requireAdminAuth, async (req, res) => {
     try {
-      const { status, adminResponse } = req.body;
-      const reservation = await storage.updateReservationStatus(req.params.id, status, adminResponse);
+      const validated = statusUpdateSchema.parse(req.body);
+      const reservation = await storage.updateReservationStatus(req.params.id, validated.status, validated.adminResponse);
       if (!reservation) {
         return res.status(404).json({ error: "Reservation not found" });
       }
       res.json(reservation);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
       res.status(500).json({ error: "Failed to update reservation" });
     }
   });

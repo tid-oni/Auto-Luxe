@@ -13,6 +13,7 @@ A premium luxury exotic car rental website with high-end WebGL effects and anima
 - Framer Motion for animations
 - Tailwind CSS for styling
 - Wouter for routing
+- Recharts for statistics graphs
 
 #### Component Structure
 ```
@@ -46,45 +47,57 @@ client/src/components/
 - Location: `Backend/LusionCars/Data/lusioncars.db`
 
 ### Tables
-- `ContactSubmissions` - Stores contact form submissions
-- `Cars` - Vehicle fleet management
+- `cars` - Vehicle fleet management
+- `reservations` - Car reservations with status (pending/accepted/rejected)
+- `contact_submissions` - Contact messages with status (pending/accepted/rejected)
 - `users` - User accounts with email/password auth
 - `sessions` - User sessions
-- `reservations` - Car reservations linked to users
 
 ## API Endpoints
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| GET | /api/cars | No | Get all cars |
-| GET | /api/cars/featured | No | Get featured cars |
-| GET | /api/cars/{id} | No | Get car by ID |
-| POST | /api/cars | Admin | Create car |
-| PUT | /api/cars/{id} | Admin | Update car |
-| DELETE | /api/cars/{id} | Admin | Delete car |
-| POST | /api/admin/login | No | Admin login |
-| POST | /api/admin/logout | Admin | Admin logout |
-| GET | /api/admin/verify | Admin | Verify token |
-| POST | /api/contact | User | Submit contact form |
-| GET | /api/auth/user | User | Get current user |
-| POST | /api/auth/signup | No | Create new account |
-| POST | /api/auth/login | No | Login with email/password |
-| POST | /api/auth/logout | User | Logout current user |
+### Public
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/cars | Get all cars |
+| GET | /api/cars/featured | Get featured cars |
+| GET | /api/cars/:id | Get car by ID |
+
+### User Protected
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/auth/user | Get current user |
+| POST | /api/auth/signup | Create new account |
+| POST | /api/auth/login | Login with email/password |
+| POST | /api/auth/logout | Logout current user |
+| POST | /api/contact | Submit contact form |
+| GET | /api/reservations | Get user's reservations |
+| POST | /api/reservations | Create reservation |
+
+### Admin Protected
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /api/admin/login | Admin login |
+| POST | /api/admin/logout | Admin logout |
+| GET | /api/admin/verify | Verify token |
+| POST | /api/cars | Create car |
+| PUT | /api/cars/:id | Update car |
+| DELETE | /api/cars/:id | Delete car |
+| GET | /api/admin/contacts | Get all contact messages |
+| PATCH | /api/admin/contacts/:id | Accept/reject contact |
+| GET | /api/admin/reservations | Get all reservations |
+| PATCH | /api/admin/reservations/:id | Accept/reject reservation |
+| GET | /api/admin/stats | Get rental statistics |
 
 ## Authentication
 
 Two authentication systems:
 - **Admin Auth**: Token-based authentication for the `/admin` panel
 - **User Auth**: Email/password authentication for customers
-  - Sign up with email, password, first name, last name
-  - Login with email and password
-  - Passwords hashed with bcrypt
-  - Session-based authentication
 
 ### Wave Button
-The circular wave button in the navbar triggers the auth modal:
-- When logged out: Shows 3D login modal with sign-in/sign-up forms
-- When logged in: Shows user avatar and logs out on click
+The circular wave button in the navbar:
+- When logged out: Shows wave animation, opens auth modal
+- When logged in: Shows user initial, opens user profile
 
 ## Admin Panel
 
@@ -92,9 +105,24 @@ Access at `/admin` route. Default credentials:
 - Username: `admin`
 - Password: `admin123`
 
+### Admin Features
+1. **Fleet Management**: Full CRUD for cars (create, edit, delete)
+2. **Messages**: View and accept/reject contact submissions
+3. **Reservations**: View and accept/reject car reservations
+4. **Statistics**: Bar chart showing most rented cars
+
 **Security:** Change credentials in:
 - Replit: Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` environment variables
 - VS: Update `Admin` section in `appsettings.json`
+
+## User Profile
+
+When logged in, clicking the wave button opens the user profile showing:
+- User info (name, email)
+- List of reservations with status (pending/accepted/rejected)
+- Next steps info for approved reservations
+
+Actual rental process (papers, payment) continues outside the website via email or phone.
 
 ## Visual Studio Setup
 
@@ -105,9 +133,9 @@ Access at `/admin` route. Default credentials:
 
 ## Recent Changes
 
+- 2025-12-21: Added admin panel with Fleet, Messages, Reservations, Statistics tabs
+- 2025-12-21: Added user profile modal with reservations list
+- 2025-12-21: Added accept/reject functionality for contacts and reservations
+- 2025-12-21: Added statistics chart with most rented cars
+- 2025-12-21: Wave button now opens profile when logged in
 - 2025-12-21: Added email/password authentication with signup/login
-- 2025-12-21: Moved auth trigger to wave button with enhanced 3D effects
-- 2025-12-21: AuthModal now has sign-in and create-account tabs
-- 2025-12-21: Added user authentication to C# backend
-- 2025-12-21: Contact form requires authentication
-- 2025-12-21: Cleaned up and reorganized frontend component structure
