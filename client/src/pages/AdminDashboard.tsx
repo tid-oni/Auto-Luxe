@@ -142,6 +142,20 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleEndReservation = async (id: string) => {
+    try {
+      const res = await fetch(`/api/admin/reservations/${id}/end`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+      });
+      if (res.ok) {
+        fetchAllData();
+      }
+    } catch (error) {
+      console.error("Failed to end reservation");
+    }
+  };
+
   const tabs = [
     { id: "fleet", label: "Fleet", count: cars.length },
     { id: "messages", label: "Messages", count: contacts.filter(c => c.status === "pending").length },
@@ -264,6 +278,7 @@ export default function AdminDashboard() {
                   reservations={reservations}
                   cars={cars}
                   onUpdate={handleUpdateReservation}
+                  onEnd={handleEndReservation}
                 />
               )}
               {activeTab === "statistics" && (
@@ -472,14 +487,22 @@ function MessagesSection({ contacts, onUpdate, onReply, replyingTo, onSaveReply 
   );
 }
 
-function ReservationsSection({ reservations, cars, onUpdate }: {
+function ReservationsSection({ reservations, cars, onUpdate, onEnd }: {
   reservations: Reservation[];
   cars: Car[];
   onUpdate: (id: string, status: string) => void;
+  onEnd: (id: string) => void;
 }) {
   const getCarName = (carId: string) => {
     const car = cars.find(c => c.id === carId);
     return car ? `${car.brand} ${car.model}` : "Unknown Car";
+  };
+  
+  const isExpired = (endDate: string) => {
+    const end = new Date(endDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return end < today;
   };
 
   const pendingReservations = reservations.filter(r => r.status === "pending");
@@ -543,24 +566,40 @@ function ReservationsSection({ reservations, cars, onUpdate }: {
                   )}
                 </div>
 
-                {reservation.status === "pending" && (
-                  <div className="flex gap-2">
+                <div className="flex gap-2">
+                  {reservation.status === "pending" && (
+                    <>
+                      <button
+                        onClick={() => onUpdate(reservation.id, "accepted")}
+                        data-testid={`accept-reservation-${reservation.id}`}
+                        className="px-4 py-2 bg-green-500/20 hover:bg-green-500/30 text-green-400 text-sm rounded-lg transition-colors"
+                      >
+                        Accept
+                      </button>
+                      <button
+                        onClick={() => onUpdate(reservation.id, "rejected")}
+                        data-testid={`reject-reservation-${reservation.id}`}
+                        className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 text-sm rounded-lg transition-colors"
+                      >
+                        Reject
+                      </button>
+                    </>
+                  )}
+                  {reservation.status === "accepted" && (
                     <button
-                      onClick={() => onUpdate(reservation.id, "accepted")}
-                      data-testid={`accept-reservation-${reservation.id}`}
-                      className="px-4 py-2 bg-green-500/20 hover:bg-green-500/30 text-green-400 text-sm rounded-lg transition-colors"
+                      onClick={() => onEnd(reservation.id)}
+                      data-testid={`end-reservation-${reservation.id}`}
+                      className="px-4 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 text-sm rounded-lg transition-colors"
                     >
-                      Accept
+                      {isExpired(reservation.endDate) ? "Complete" : "End Early"}
                     </button>
-                    <button
-                      onClick={() => onUpdate(reservation.id, "rejected")}
-                      data-testid={`reject-reservation-${reservation.id}`}
-                      className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 text-sm rounded-lg transition-colors"
-                    >
-                      Reject
-                    </button>
-                  </div>
-                )}
+                  )}
+                  {reservation.status === "completed" && (
+                    <span className="px-3 py-1 bg-blue-500/20 text-blue-400 text-xs font-bold rounded uppercase">
+                      Completed
+                    </span>
+                  )}
+                </div>
               </div>
             </motion.div>
           ))}

@@ -204,7 +204,7 @@ export async function registerRoutes(
 
   // Admin: Update contact status (accept/reject)
   const statusUpdateSchema = z.object({
-    status: z.enum(["pending", "accepted", "rejected"]),
+    status: z.enum(["pending", "accepted", "rejected", "completed"]),
     adminResponse: z.string().optional(),
   });
 
@@ -313,6 +313,25 @@ export async function registerRoutes(
         return res.status(400).json({ error: error.errors });
       }
       res.status(500).json({ error: "Failed to update reservation" });
+    }
+  });
+
+  // Admin: End reservation (complete it and make car available)
+  app.post("/api/admin/reservations/:id/end", requireAdminAuth, async (req, res) => {
+    try {
+      const reservation = await storage.getReservationById(req.params.id);
+      if (!reservation) {
+        return res.status(404).json({ error: "Reservation not found" });
+      }
+      
+      const updated = await storage.updateReservationStatus(req.params.id, "completed");
+      if (updated) {
+        await db.update(cars).set({ available: true }).where(eq(cars.id, reservation.carId));
+      }
+      
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to end reservation" });
     }
   });
 
