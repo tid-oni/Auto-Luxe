@@ -5,9 +5,11 @@ import ParticleField from "./3d/ParticleField";
 import Magnetic from "@/components/Magnetic";
 import RevealText from "@/components/RevealText";
 import { Canvas } from "@react-three/fiber";
+import { useWebGL } from "@/hooks/useWebGL";
 
 export default function Hero() {
   const ref = useRef(null);
+  const webglSupported = useWebGL();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
@@ -20,11 +22,13 @@ export default function Hero() {
   return (
     <section ref={ref} className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-black">
       {/* 3D Particle Field Background */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <Canvas camera={{ position: [0, 0, 1] }}>
-           <ParticleField />
-        </Canvas>
-      </div>
+      {webglSupported && (
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <Canvas camera={{ position: [0, 0, 1] }}>
+            <ParticleField />
+          </Canvas>
+        </div>
+      )}
 
       <motion.div 
         style={{ y, scale, opacity }}
