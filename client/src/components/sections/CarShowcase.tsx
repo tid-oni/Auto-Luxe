@@ -13,6 +13,7 @@ import DigitalTunnel from "@/components/3d/DigitalTunnel";
 import ReservationModal from "@/components/effects/ReservationModal";
 import AuthModal from "@/components/effects/AuthModal";
 import type { Car } from "@shared/schema";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const defaultCars = [
   {
@@ -99,6 +100,7 @@ const accentColors: Record<string, string> = {
 };
 
 export default function CarShowcase() {
+  const { t } = useLanguage();
   const [cars, setCars] = useState<any[]>(defaultCars);
   const [selectedCar, setSelectedCar] = useState<Car | null>(null);
   const [showReservation, setShowReservation] = useState(false);
@@ -139,9 +141,9 @@ export default function CarShowcase() {
           className="mb-24 flex items-end justify-between"
         >
           <div>
-            <RevealText text="THE FLEET" className="text-4xl md:text-7xl font-display font-bold mb-4" />
+            <RevealText text={t.fleet.title} className="text-4xl md:text-7xl font-display font-bold mb-4" />
             <p className="text-muted-foreground max-w-md">
-              Meticulously maintained. Delivered to your door. The finest engineering on the planet, at your fingertips.
+              {t.fleet.subtitle}
             </p>
           </div>
           <Magnetic>
@@ -186,14 +188,14 @@ export default function CarShowcase() {
                   <span className="border-b border-primary/30 pb-1">{car.topSpeed} KM/H</span>
                 </div>
                 <div className="flex items-center justify-between border-t border-white/10 pt-8">
-                  <span className="text-2xl font-light">${car.pricePerDay?.toLocaleString()}/day</span>
+                  <span className="text-2xl font-light">${car.pricePerDay?.toLocaleString()}{t.fleet.perDay}</span>
                   <Magnetic>
                     <button 
                       onClick={() => handleReserveClick(car)}
                       data-testid={`button-reserve-${car.id}`}
                       className="px-6 py-2 bg-primary text-white rounded-none hover:bg-primary/80 transition-colors cursor-hover"
                     >
-                      RESERVE
+                      {t.fleet.reserve}
                     </button>
                   </Magnetic>
                 </div>

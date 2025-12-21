@@ -6,8 +6,10 @@ import Magnetic from "@/components/effects/Magnetic";
 import RevealText from "@/components/effects/RevealText";
 import { Canvas } from "@react-three/fiber";
 import { useWebGL } from "@/hooks/useWebGL";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export default function Hero() {
+  const { language } = useLanguage();
   const ref = useRef(null);
   const webglSupported = useWebGL();
   const { scrollYProgress } = useScroll({
@@ -49,7 +51,7 @@ export default function Hero() {
            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
         >
           <RevealText 
-            text="CHOOSE" 
+            text={language === "fr" ? "CHOISISSEZ" : "CHOOSE"} 
             className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter text-white justify-center"
             char={true}
           />
@@ -61,7 +63,7 @@ export default function Hero() {
           transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
         >
           <RevealText 
-            text="YOUR BEAST" 
+            text={language === "fr" ? "VOTRE BÊTE" : "YOUR BEAST"} 
             className="text-6xl md:text-[10rem] font-display font-bold leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/0 justify-center"
             delay={0.2}
             char={true}
@@ -74,7 +76,7 @@ export default function Hero() {
           transition={{ delay: 1, duration: 1 }}
           className="mt-8 text-sm md:text-base font-mono tracking-widest text-primary uppercase"
         >
-          Premium Exotic Car Rental
+          {language === "fr" ? "Location de Voitures de Luxe" : "Premium Exotic Car Rental"}
         </motion.p>
       </div>
 
@@ -86,7 +88,7 @@ export default function Hero() {
           onClick={() => document.getElementById('fleet')?.scrollIntoView({ behavior: 'smooth' })}
           className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-hover pointer-events-auto z-20"
         >
-          <span className="text-[10px] tracking-widest uppercase opacity-50 text-white">Scroll to Explore</span>
+          <span className="text-[10px] tracking-widest uppercase opacity-50 text-white">{language === "fr" ? "Défiler pour Explorer" : "Scroll to Explore"}</span>
           <div className="w-[1px] h-12 bg-gradient-to-b from-primary to-transparent" />
         </motion.button>
       </Magnetic>

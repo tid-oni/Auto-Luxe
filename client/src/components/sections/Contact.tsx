@@ -7,8 +7,10 @@ import RevealText from "@/components/effects/RevealText";
 import Magnetic from "@/components/effects/Magnetic";
 import AuthModal from "@/components/effects/AuthModal";
 import { useAuth } from "@/hooks/use-auth";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export default function Contact() {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -75,9 +77,9 @@ export default function Contact() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                 >
-                  <RevealText text="GET IN TOUCH" className="text-4xl md:text-7xl font-display font-bold mb-8" />
+                  <RevealText text={t.contact.title} className="text-4xl md:text-7xl font-display font-bold mb-8" />
                   <p className="text-xl text-muted-foreground mb-12 max-w-md">
-                    Ready to reserve your dream car? Our concierge team is available 24/7 to assist with your booking.
+                    {t.contact.subtitle}
                   </p>
 
                   <div className="space-y-8 font-mono">
@@ -121,7 +123,7 @@ export default function Contact() {
                 >
                   <form className="space-y-6" onSubmit={handleSubmit}>
                     <div className="space-y-2">
-                      <label className="text-sm font-mono tracking-widest uppercase text-muted-foreground">Full Name</label>
+                      <label className="text-sm font-mono tracking-widest uppercase text-muted-foreground">{t.contact.name}</label>
                       <input 
                         type="text" 
                         value={formData.name}
@@ -134,7 +136,7 @@ export default function Contact() {
                     </div>
                     
                     <div className="space-y-2">
-                      <label className="text-sm font-mono tracking-widest uppercase text-muted-foreground">Email Address</label>
+                      <label className="text-sm font-mono tracking-widest uppercase text-muted-foreground">{t.contact.email}</label>
                       <input 
                         type="email" 
                         value={formData.email}
@@ -147,7 +149,7 @@ export default function Contact() {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-sm font-mono tracking-widest uppercase text-muted-foreground">Message</label>
+                      <label className="text-sm font-mono tracking-widest uppercase text-muted-foreground">{t.contact.message}</label>
                       <textarea 
                         value={formData.message}
                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}
@@ -168,10 +170,10 @@ export default function Contact() {
                         {isSubmitting ? (
                           <>
                             <div className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                            SENDING...
+                            {t.contact.sending}
                           </>
                         ) : (
-                          "SEND MESSAGE"
+                          t.contact.send
                         )}
                       </button>
                     </Magnetic>
@@ -194,9 +196,9 @@ export default function Contact() {
                 >
                   <Check className="w-12 h-12 text-primary" />
                 </motion.div>
-                <h3 className="text-4xl md:text-6xl font-display font-bold mb-4">MESSAGE SENT</h3>
+                <h3 className="text-4xl md:text-6xl font-display font-bold mb-4">{t.contact.success}</h3>
                 <p className="text-xl text-muted-foreground max-w-md mx-auto mb-8">
-                  Thank you, {formData.name}. Our concierge team will reach out to you shortly.
+                  {t.contact.successDesc}
                 </p>
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
