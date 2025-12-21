@@ -11,6 +11,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite($"Data Source={dbPath}"));
 
 builder.Services.AddScoped<IContactService, ContactService>();
+builder.Services.AddScoped<ICarService, CarService>();
+builder.Services.AddSingleton<IAdminAuthService, AdminAuthService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
