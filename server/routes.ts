@@ -1,7 +1,8 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
-import { insertCarSchema, insertReservationSchema, insertContactSchema } from "@shared/schema";
+import { storage, db } from "./storage";
+import { insertCarSchema, insertReservationSchema, insertContactSchema, cars } from "@shared/schema";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import crypto from "crypto";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
@@ -219,6 +220,54 @@ export async function registerRoutes(
       res.json(reservations);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch reservations" });
+    }
+  });
+
+  // Admin: Create reservation directly (from contact message)
+  const adminCreateReservationSchema = z.object({
+    carId: z.string().min(1),
+    userId: z.string().min(1),
+    startDate: z.string().min(1),
+    endDate: z.string().min(1),
+    totalPrice: z.number().min(0),
+    message: z.string().optional(),
+    status: z.enum(["pending", "accepted", "rejected"]).default("accepted"),
+  });
+
+  app.post("/api/admin/reservations/create", requireAdminAuth, async (req, res) => {
+    try {
+      const validated = adminCreateReservationSchema.parse(req.body);
+      
+      const car = await storage.getCarById(validated.carId);
+      if (!car) {
+        return res.status(400).json({ error: "Car not found" });
+      }
+      
+      if (car.available === false && validated.status === "accepted") {
+        return res.status(400).json({ error: "Car is not available for rent" });
+      }
+      
+      const reservation = await storage.createReservation({
+        carId: validated.carId,
+        userId: validated.userId,
+        startDate: validated.startDate,
+        endDate: validated.endDate,
+        totalPrice: validated.totalPrice,
+        message: validated.message || "",
+        status: validated.status,
+      });
+      
+      if (validated.status === "accepted") {
+        await db.update(cars).set({ available: false }).where(eq(cars.id, validated.carId));
+      }
+      
+      res.status(201).json(reservation);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      console.error("Error creating reservation:", error);
+      res.status(500).json({ error: "Failed to create reservation" });
     }
   });
 

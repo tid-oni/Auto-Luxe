@@ -17,6 +17,7 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState<any>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingCar, setEditingCar] = useState<Car | null>(null);
+  const [creatingReservationFromContact, setCreatingReservationFromContact] = useState<ContactSubmission | null>(null);
   const [loading, setLoading] = useState(true);
   const [, setLocation] = useLocation();
   const webglSupported = useWebGL();
@@ -240,7 +241,9 @@ export default function AdminDashboard() {
               {activeTab === "messages" && (
                 <MessagesSection
                   contacts={contacts}
+                  cars={cars}
                   onUpdate={handleUpdateContact}
+                  onCreateReservation={setCreatingReservationFromContact}
                 />
               )}
               {activeTab === "reservations" && (
@@ -270,6 +273,17 @@ export default function AdminDashboard() {
               fetchAllData();
               setShowAddModal(false);
               setEditingCar(null);
+            }}
+          />
+        )}
+        {creatingReservationFromContact && (
+          <CreateReservationModal
+            contact={creatingReservationFromContact}
+            cars={cars}
+            onClose={() => setCreatingReservationFromContact(null)}
+            onSave={() => {
+              fetchAllData();
+              setCreatingReservationFromContact(null);
             }}
           />
         )}
@@ -321,9 +335,11 @@ function FleetSection({ cars, onAdd, onEdit, onDelete }: {
   );
 }
 
-function MessagesSection({ contacts, onUpdate }: {
+function MessagesSection({ contacts, cars, onUpdate, onCreateReservation }: {
   contacts: ContactSubmission[];
+  cars: Car[];
   onUpdate: (id: string, status: string) => void;
+  onCreateReservation: (contact: ContactSubmission) => void;
 }) {
   const pendingContacts = contacts.filter(c => c.status === "pending");
   const processedContacts = contacts.filter(c => c.status !== "pending");
@@ -371,24 +387,35 @@ function MessagesSection({ contacts, onUpdate }: {
                   </p>
                 </div>
 
-                {contact.status === "pending" && (
-                  <div className="flex gap-2">
+                <div className="flex flex-col gap-2">
+                  {contact.status === "pending" && (
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => onUpdate(contact.id, "accepted")}
+                        data-testid={`accept-message-${contact.id}`}
+                        className="px-4 py-2 bg-green-500/20 hover:bg-green-500/30 text-green-400 text-sm rounded-lg transition-colors"
+                      >
+                        Accept
+                      </button>
+                      <button
+                        onClick={() => onUpdate(contact.id, "rejected")}
+                        data-testid={`reject-message-${contact.id}`}
+                        className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 text-sm rounded-lg transition-colors"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  )}
+                  {contact.status === "accepted" && (
                     <button
-                      onClick={() => onUpdate(contact.id, "accepted")}
-                      data-testid={`accept-message-${contact.id}`}
-                      className="px-4 py-2 bg-green-500/20 hover:bg-green-500/30 text-green-400 text-sm rounded-lg transition-colors"
+                      onClick={() => onCreateReservation(contact)}
+                      data-testid={`create-reservation-${contact.id}`}
+                      className="px-4 py-2 bg-primary/20 hover:bg-primary/30 text-primary text-sm rounded-lg transition-colors"
                     >
-                      Accept
+                      Create Reservation
                     </button>
-                    <button
-                      onClick={() => onUpdate(contact.id, "rejected")}
-                      data-testid={`reject-message-${contact.id}`}
-                      className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 text-sm rounded-lg transition-colors"
-                    >
-                      Reject
-                    </button>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </motion.div>
           ))}
@@ -886,6 +913,166 @@ function CarFormModal({ car, onClose, onSave }: {
               className="flex-1 py-3 bg-gradient-to-r from-primary to-primary/80 text-black font-bold rounded-lg uppercase tracking-widest text-sm disabled:opacity-50"
             >
               {saving ? "Saving..." : car ? "Update Vehicle" : "Add Vehicle"}
+            </button>
+          </div>
+        </form>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function CreateReservationModal({ contact, cars, onClose, onSave }: {
+  contact: ContactSubmission;
+  cars: Car[];
+  onClose: () => void;
+  onSave: () => void;
+}) {
+  const [formData, setFormData] = useState({
+    carId: "",
+    startDate: new Date().toISOString().split("T")[0],
+    endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    totalPrice: 0,
+  });
+  const [saving, setSaving] = useState(false);
+
+  const getAuthHeaders = () => {
+    const token = localStorage.getItem("adminToken");
+    return {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    };
+  };
+
+  const selectedCar = cars.find(c => c.id === formData.carId);
+
+  useEffect(() => {
+    if (selectedCar && formData.startDate && formData.endDate) {
+      const start = new Date(formData.startDate);
+      const end = new Date(formData.endDate);
+      const days = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
+      setFormData(prev => ({ ...prev, totalPrice: days * selectedCar.pricePerDay }));
+    }
+  }, [formData.carId, formData.startDate, formData.endDate, selectedCar]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.carId) {
+      alert("Please select a car");
+      return;
+    }
+    
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/reservations/create", {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          ...formData,
+          userId: contact.userId || `guest:${contact.email}`,
+          status: "accepted",
+          message: `Created from contact: ${contact.name} (${contact.email}) - ${contact.message}`,
+        }),
+      });
+      
+      if (res.ok) {
+        onSave();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        const errorMsg = data.error || "Failed to create reservation";
+        alert(typeof errorMsg === "string" ? errorMsg : "Failed to create reservation. Car may not be available.");
+      }
+    } catch (error) {
+      alert("Failed to create reservation");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.9, opacity: 0 }}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg bg-gradient-to-b from-zinc-900 to-black border border-white/10 rounded-2xl p-8"
+        data-testid="create-reservation-modal"
+      >
+        <h2 className="text-2xl font-display font-bold text-white mb-2">Create Reservation</h2>
+        <p className="text-white/50 mb-6">For: {contact.name} ({contact.email})</p>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Select Car</label>
+            <select
+              value={formData.carId}
+              onChange={(e) => setFormData({ ...formData, carId: e.target.value })}
+              className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white"
+              required
+              data-testid="select-reservation-car"
+            >
+              <option value="">Choose a vehicle...</option>
+              {cars.filter(c => c.available !== false).map(car => (
+                <option key={car.id} value={car.id}>
+                  {car.brand} {car.model} - ${car.pricePerDay}/day
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Start Date</label>
+              <input
+                type="date"
+                value={formData.startDate}
+                onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white"
+                required
+                data-testid="input-reservation-start"
+              />
+            </div>
+            <div>
+              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">End Date</label>
+              <input
+                type="date"
+                value={formData.endDate}
+                onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white"
+                required
+                data-testid="input-reservation-end"
+              />
+            </div>
+          </div>
+
+          {selectedCar && (
+            <div className="p-4 bg-white/5 border border-white/10 rounded-lg">
+              <p className="text-white/50 text-sm">Selected: <span className="text-white font-bold">{selectedCar.brand} {selectedCar.model}</span></p>
+              <p className="text-primary text-2xl font-bold mt-2">${formData.totalPrice.toLocaleString()} total</p>
+            </div>
+          )}
+
+          <div className="flex gap-4">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 py-3 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving || !formData.carId}
+              className="flex-1 py-3 bg-gradient-to-r from-primary to-primary/80 text-black font-bold rounded-lg uppercase tracking-widest text-sm disabled:opacity-50"
+              data-testid="button-create-reservation"
+            >
+              {saving ? "Creating..." : "Create Reservation"}
             </button>
           </div>
         </form>

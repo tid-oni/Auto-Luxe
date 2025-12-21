@@ -44,10 +44,31 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
     return cars.find(c => c.id === carId);
   };
 
+  const getReservationStatus = (reservation: Reservation) => {
+    const status = reservation.status || "pending";
+    if (status === "rejected") return "rejected";
+    if (status === "pending") return "pending";
+    
+    if (!reservation.endDate) return "reserved";
+    
+    try {
+      const endDate = new Date(reservation.endDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      if (endDate < today) return "finished";
+    } catch {
+      return "reserved";
+    }
+    return "reserved";
+  };
+
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case "accepted":
+      case "reserved":
         return <CheckCircle className="w-5 h-5 text-green-400" />;
+      case "finished":
+        return <CheckCircle className="w-5 h-5 text-blue-400" />;
       case "rejected":
         return <XCircle className="w-5 h-5 text-red-400" />;
       default:
@@ -57,12 +78,23 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "accepted":
+      case "reserved":
         return "bg-green-500/20 text-green-400 border-green-500/30";
+      case "finished":
+        return "bg-blue-500/20 text-blue-400 border-blue-500/30";
       case "rejected":
         return "bg-red-500/20 text-red-400 border-red-500/30";
       default:
         return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case "reserved": return "Reserved";
+      case "finished": return "Completed";
+      case "rejected": return "Rejected";
+      default: return "Pending";
     }
   };
 
@@ -152,6 +184,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
               <div className="space-y-4">
                 {reservations.map((reservation) => {
                   const car = getCarDetails(reservation.carId);
+                  const displayStatus = getReservationStatus(reservation);
                   return (
                     <motion.div
                       key={reservation.id}
@@ -183,9 +216,9 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
                                 </span>
                               </div>
                             </div>
-                            <div className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase border ${getStatusColor(reservation.status)}`}>
-                              {getStatusIcon(reservation.status)}
-                              {reservation.status}
+                            <div className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase border ${getStatusColor(displayStatus)}`}>
+                              {getStatusIcon(displayStatus)}
+                              {getStatusLabel(displayStatus)}
                             </div>
                           </div>
                           
@@ -194,18 +227,23 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
                               ${reservation.totalPrice.toLocaleString()}
                             </span>
                             
-                            {reservation.status === "accepted" && (
+                            {displayStatus === "reserved" && (
                               <span className="text-xs text-white/40">
                                 Contact us to complete your booking
                               </span>
                             )}
-                            {reservation.status === "pending" && (
+                            {displayStatus === "pending" && (
                               <span className="text-xs text-white/40 flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
                                 Awaiting approval
                               </span>
                             )}
-                            {reservation.status === "rejected" && (
+                            {displayStatus === "finished" && (
+                              <span className="text-xs text-green-400/70">
+                                Thank you for renting with us!
+                              </span>
+                            )}
+                            {displayStatus === "rejected" && (
                               <span className="text-xs text-white/40">
                                 Car unavailable for selected dates
                               </span>

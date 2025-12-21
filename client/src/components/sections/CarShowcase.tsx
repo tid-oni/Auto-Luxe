@@ -10,6 +10,8 @@ import RevealText from "@/components/effects/RevealText";
 import ParallaxCard from "@/components/effects/ParallaxCard";
 import Magnetic from "@/components/effects/Magnetic";
 import DigitalTunnel from "@/components/3d/DigitalTunnel";
+import ReservationModal from "@/components/effects/ReservationModal";
+import AuthModal from "@/components/effects/AuthModal";
 import type { Car } from "@shared/schema";
 
 const defaultCars = [
@@ -98,6 +100,9 @@ const accentColors: Record<string, string> = {
 
 export default function CarShowcase() {
   const [cars, setCars] = useState<any[]>(defaultCars);
+  const [selectedCar, setSelectedCar] = useState<Car | null>(null);
+  const [showReservation, setShowReservation] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
   
   useEffect(() => {
     const fetchCars = async () => {
@@ -118,6 +123,11 @@ export default function CarShowcase() {
     };
     fetchCars();
   }, []);
+
+  const handleReserveClick = (car: any) => {
+    setSelectedCar(car);
+    setShowReservation(true);
+  };
   return (
     <section id="fleet" className="py-32 px-4 md:px-12 bg-background relative z-10 overflow-hidden">
       <DigitalTunnel />
@@ -179,7 +189,8 @@ export default function CarShowcase() {
                   <span className="text-2xl font-light">${car.pricePerDay?.toLocaleString()}/day</span>
                   <Magnetic>
                     <button 
-                      onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                      onClick={() => handleReserveClick(car)}
+                      data-testid={`button-reserve-${car.id}`}
                       className="px-6 py-2 bg-primary text-white rounded-none hover:bg-primary/80 transition-colors cursor-hover"
                     >
                       RESERVE
@@ -191,6 +202,24 @@ export default function CarShowcase() {
           ))}
         </div>
       </div>
+
+      <ReservationModal
+        isOpen={showReservation}
+        car={selectedCar}
+        onClose={() => {
+          setShowReservation(false);
+          setSelectedCar(null);
+        }}
+        onOpenAuth={() => {
+          setShowReservation(false);
+          setShowAuth(true);
+        }}
+      />
+
+      <AuthModal
+        isOpen={showAuth}
+        onClose={() => setShowAuth(false)}
+      />
     </section>
   );
 }
