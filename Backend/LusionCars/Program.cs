@@ -4,19 +4,11 @@ using LusionCars.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = Environment.GetEnvironmentVariable("MYSQL_CONNECTION_STRING") 
-    ?? "Server=127.0.0.1;Port=3306;Database=lusion_cars;User=root;Password=;AllowPublicKeyRetrieval=true;SslMode=None";
-
-var serverVersion = new MySqlServerVersion(new Version(8, 0, 36));
+var dbPath = Path.Combine(builder.Environment.ContentRootPath, "Data", "lusioncars.db");
+Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseMySql(connectionString, serverVersion, mySqlOptions =>
-    {
-        mySqlOptions.EnableRetryOnFailure(
-            maxRetryCount: 3,
-            maxRetryDelay: TimeSpan.FromSeconds(5),
-            errorNumbersToAdd: null);
-    }));
+    options.UseSqlite($"Data Source={dbPath}"));
 
 builder.Services.AddScoped<IContactService, ContactService>();
 
@@ -51,21 +43,11 @@ app.MapControllers();
 
 app.MapFallbackToFile("index.html");
 
-_ = Task.Run(async () =>
+using (var scope = app.Services.CreateScope())
 {
-    await Task.Delay(5000);
-    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    try
-    {
-        await db.Database.EnsureCreatedAsync();
-        Console.WriteLine("Database initialized successfully!");
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"Database initialization warning: {ex.Message}");
-        Console.WriteLine("The app will continue but database features may not work until MySQL is configured.");
-    }
-});
+    db.Database.EnsureCreated();
+    Console.WriteLine($"SQLite database initialized at: {dbPath}");
+}
 
 app.Run("http://0.0.0.0:5000");

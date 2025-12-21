@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("LusionCars")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a0d98cbaf6e630138ff56907505874d4585f450d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8c03d1c93791b4a88d547297cf0b8a798852373e")]
 [assembly: System.Reflection.AssemblyProductAttribute("LusionCars")]
 [assembly: System.Reflection.AssemblyTitleAttribute("LusionCars")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
