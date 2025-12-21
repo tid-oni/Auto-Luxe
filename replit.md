@@ -14,6 +14,16 @@ A premium luxury exotic car rental website with high-end WebGL effects and anima
 - Tailwind CSS for styling
 - Wouter for routing
 
+#### Component Structure
+```
+client/src/components/
+├── 3d/          # WebGL/Three.js 3D effects
+├── effects/     # Animation effects (Magnetic, RevealText, ParallaxCard)
+├── layout/      # Layout components (Navbar, Preloader, CustomCursor)
+├── sections/    # Page sections (Hero, About, CarShowcase, Contact)
+└── ui/          # UI primitives (button, input, dialog)
+```
+
 ### Backend (Node.js - Replit)
 - Location: `server/`
 - Express.js with TypeScript
@@ -72,8 +82,8 @@ Access at `/admin` route. Default credentials:
 
 ## Recent Changes
 
+- 2025-12-21: Cleaned up and reorganized frontend component structure
+- 2025-12-21: Removed unused UI and 3D components
 - 2025-12-21: Added admin panel with car management to C# backend
 - 2025-12-21: Added token-based authentication
 - 2025-12-21: Added Cars table and CRUD operations
-- 2025-12-21: Migrated backend from Node.js to C# .NET MVC
-- 2025-12-21: Switched from MySQL to SQLite for portability
