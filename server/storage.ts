@@ -16,6 +16,8 @@ export interface IStorage {
   updateCar(id: string, car: Partial<InsertCar>): Promise<Car | undefined>;
   deleteCar(id: string): Promise<boolean>;
   getFeaturedCars(): Promise<Car[]>;
+  getActiveReservationsCount(carId: string): Promise<number>;
+  getCarAvailability(carId: string): Promise<{ total: number; rented: number; available: number }>;
   
   createReservation(reservation: InsertReservation): Promise<Reservation>;
   getReservationsByUser(userId: string): Promise<Reservation[]>;
@@ -62,6 +64,23 @@ export class DatabaseStorage implements IStorage {
 
   async getFeaturedCars(): Promise<Car[]> {
     return await db.select().from(cars).where(eq(cars.featured, true));
+  }
+
+  async getActiveReservationsCount(carId: string): Promise<number> {
+    const result = await db.select()
+      .from(reservations)
+      .where(sql`${reservations.carId} = ${carId} AND ${reservations.status} = 'accepted'`);
+    return result.length;
+  }
+
+  async getCarAvailability(carId: string): Promise<{ total: number; rented: number; available: number }> {
+    const car = await this.getCarById(carId);
+    if (!car) {
+      return { total: 0, rented: 0, available: 0 };
+    }
+    const rented = await this.getActiveReservationsCount(carId);
+    const total = car.quantity || 1;
+    return { total, rented, available: Math.max(0, total - rented) };
   }
 
   async createReservation(insertReservation: InsertReservation): Promise<Reservation> {

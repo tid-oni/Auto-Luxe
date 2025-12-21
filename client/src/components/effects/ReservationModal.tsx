@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Calendar, Car, DollarSign } from "lucide-react";
+import { X, Calendar, Car, DollarSign, AlertTriangle, MessageCircle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import type { Car as CarType } from "@shared/schema";
 
@@ -9,6 +9,12 @@ interface ReservationModalProps {
   car: CarType | null;
   onClose: () => void;
   onOpenAuth: () => void;
+}
+
+interface Availability {
+  total: number;
+  rented: number;
+  available: number;
 }
 
 export default function ReservationModal({ isOpen, car, onClose, onOpenAuth }: ReservationModalProps) {
@@ -21,6 +27,8 @@ export default function ReservationModal({ isOpen, car, onClose, onOpenAuth }: R
   const [totalPrice, setTotalPrice] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [availability, setAvailability] = useState<Availability | null>(null);
+  const [loadingAvailability, setLoadingAvailability] = useState(false);
 
   useEffect(() => {
     if (car && formData.startDate && formData.endDate) {
@@ -38,8 +46,18 @@ export default function ReservationModal({ isOpen, car, onClose, onOpenAuth }: R
         message: `Hi, I'm interested in renting the ${car.brand} ${car.model}. Please contact me to discuss the details and finalize the booking.`,
       }));
       setSuccess(false);
+      
+      // Check availability
+      setLoadingAvailability(true);
+      fetch(`/api/cars/${car.id}/availability`)
+        .then(res => res.json())
+        .then(data => setAvailability(data))
+        .catch(() => setAvailability(null))
+        .finally(() => setLoadingAvailability(false));
     }
   }, [car, isOpen]);
+
+  const isFullyBooked = availability && availability.available <= 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,6 +163,54 @@ export default function ReservationModal({ isOpen, car, onClose, onOpenAuth }: R
               >
                 Done
               </button>
+            </div>
+          ) : isFullyBooked ? (
+            <div className="p-8 text-center">
+              <div className="w-16 h-16 bg-amber-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <AlertTriangle className="w-8 h-8 text-amber-400" />
+              </div>
+              <h3 className="text-2xl font-display font-bold text-white mb-2">Currently Unavailable</h3>
+              <p className="text-white/60 mb-4">
+                All units of the <span className="text-white font-semibold">{car.brand} {car.model}</span> are currently rented out.
+              </p>
+              <div className="bg-white/5 border border-white/10 rounded-xl p-4 mb-6 text-left">
+                <p className="text-white/80 text-sm mb-3">
+                  <span className="text-amber-400 font-semibold">What you can do:</span>
+                </p>
+                <ul className="text-white/60 text-sm space-y-2">
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary mt-0.5">•</span>
+                    <span>Wait for this vehicle to become available again</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary mt-0.5">•</span>
+                    <span>Browse our other luxury vehicles</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary mt-0.5">•</span>
+                    <span>Contact us using the form below for assistance or to be notified when available</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="flex-1 px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg transition-colors"
+                  data-testid="button-browse-other"
+                >
+                  Browse Other Cars
+                </button>
+                <a
+                  href="#contact"
+                  onClick={onClose}
+                  className="flex-1 px-6 py-3 bg-primary hover:bg-primary/90 text-black font-bold rounded-lg transition-colors flex items-center justify-center gap-2"
+                  data-testid="button-contact-us"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  Contact Us
+                </a>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="p-8 space-y-6">

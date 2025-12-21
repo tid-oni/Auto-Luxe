@@ -113,11 +113,30 @@ export async function registerRoutes(
     }
   });
 
+  // Get car availability (public)
+  app.get("/api/cars/:id/availability", async (req, res) => {
+    try {
+      const availability = await storage.getCarAvailability(req.params.id);
+      res.json(availability);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to check availability" });
+    }
+  });
+
   // User Protected: Create reservation
   app.post("/api/reservations", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub;
       const validated = insertReservationSchema.parse({ ...req.body, userId });
+      
+      // Check if car has available units
+      const availability = await storage.getCarAvailability(validated.carId);
+      if (availability.available <= 0) {
+        return res.status(400).json({ 
+          error: "This vehicle is currently fully booked. Please wait for availability or contact us for alternatives." 
+        });
+      }
+      
       const reservation = await storage.createReservation(validated);
       res.status(201).json(reservation);
     } catch (error) {
