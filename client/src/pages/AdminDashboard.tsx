@@ -4,7 +4,8 @@ import { useLocation } from "wouter";
 import { Canvas } from "@react-three/fiber";
 import { useWebGL } from "@/hooks/useWebGL";
 import ParticleField from "@/components/3d/ParticleField";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import CustomCursor from "@/components/layout/CustomCursor";
 import type { Car, ContactSubmission, Reservation } from "@shared/schema";
 
 type TabType = "fleet" | "messages" | "reservations" | "statistics";
@@ -150,8 +151,10 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-black relative">
+      <CustomCursor />
+      
       {webglSupported && (
-        <div className="fixed inset-0 z-0 opacity-30">
+        <div className="fixed inset-0 z-0 opacity-40">
           <Canvas camera={{ position: [0, 0, 1] }}>
             <ParticleField />
           </Canvas>
@@ -567,12 +570,14 @@ function ReservationsSection({ reservations, cars, onUpdate }: {
   );
 }
 
+const PIE_COLORS = ["#a78bfa", "#f472b6", "#60a5fa", "#34d399", "#fbbf24", "#fb923c", "#f87171", "#a3e635"];
+
 function StatisticsSection({ stats }: { stats: any }) {
   if (!stats) return <div className="text-center py-20 text-white/50">Loading statistics...</div>;
 
   const chartData = stats.carRentalStats?.map((s: any) => ({
-    name: s.carName.length > 15 ? s.carName.substring(0, 15) + "..." : s.carName,
-    rentals: s.count,
+    name: s.carName.length > 12 ? s.carName.substring(0, 12) + "..." : s.carName,
+    value: s.count,
   })) || [];
 
   return (
@@ -595,27 +600,51 @@ function StatisticsSection({ stats }: { stats: any }) {
         transition={{ delay: 0.2 }}
         className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-6"
       >
-        <h3 className="text-xl font-display font-bold text-white mb-6">Most Rented Cars</h3>
+        <h3 className="text-xl font-display font-bold text-white mb-6 text-center">Most Rented Cars</h3>
         
         {chartData.length === 0 ? (
           <div className="text-center py-10 text-white/50">No rental data yet</div>
         ) : (
-          <div className="h-80">
+          <div className="h-96 flex items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                <XAxis dataKey="name" stroke="#666" fontSize={12} />
-                <YAxis stroke="#666" fontSize={12} />
+              <PieChart>
+                <Pie
+                  data={chartData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={80}
+                  outerRadius={140}
+                  paddingAngle={3}
+                  dataKey="value"
+                  stroke="none"
+                  animationBegin={0}
+                  animationDuration={1200}
+                >
+                  {chartData.map((entry: any, index: number) => (
+                    <Cell 
+                      key={`cell-${index}`} 
+                      fill={PIE_COLORS[index % PIE_COLORS.length]}
+                      style={{ filter: "drop-shadow(0 0 8px rgba(167, 139, 250, 0.3))" }}
+                    />
+                  ))}
+                </Pie>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#1a1a1a",
-                    border: "1px solid #333",
-                    borderRadius: "8px",
+                    backgroundColor: "rgba(0, 0, 0, 0.9)",
+                    border: "1px solid rgba(167, 139, 250, 0.3)",
+                    borderRadius: "12px",
+                    padding: "12px 16px",
                   }}
-                  labelStyle={{ color: "#fff" }}
+                  labelStyle={{ color: "#fff", fontWeight: "bold" }}
+                  formatter={(value: number) => [`${value} rentals`, ""]}
                 />
-                <Bar dataKey="rentals" fill="#a78bfa" radius={[4, 4, 0, 0]} />
-              </BarChart>
+                <Legend
+                  verticalAlign="bottom"
+                  height={36}
+                  iconType="circle"
+                  formatter={(value) => <span className="text-white/70 text-sm">{value}</span>}
+                />
+              </PieChart>
             </ResponsiveContainer>
           </div>
         )}
