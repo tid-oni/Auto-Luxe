@@ -26,25 +26,28 @@ export default function Navbar() {
   return (
     <>
       <nav className="fixed top-0 left-0 w-full z-50 px-6 md:px-12 py-8 flex justify-between items-start pointer-events-none mix-blend-difference text-white">
-        <div className="pointer-events-auto flex items-center gap-3">
+        <div className="pointer-events-auto">
           <Magnetic>
             <Link href="/" className="block">
                <span className="text-xl md:text-2xl font-bold font-display tracking-wider">LUSION</span>
             </Link>
           </Magnetic>
-          <motion.button
-            onClick={toggleLanguage}
-            data-testid="button-language-toggle"
-            aria-label={language === "en" ? "Switch to French" : "Passer en anglais"}
-            className="w-7 h-7 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white text-[10px] font-bold flex items-center justify-center hover:bg-white/20 transition-all duration-300 cursor-hover"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            {language === "en" ? "FR" : "EN"}
-          </motion.button>
         </div>
 
         <div className="flex items-center gap-3 pointer-events-auto">
+          <Magnetic>
+            <motion.button
+              onClick={toggleLanguage}
+              data-testid="button-language-toggle"
+              aria-label={language === "en" ? "Switch to French" : "Passer en anglais"}
+              className="w-12 h-12 rounded-full bg-white text-black text-xs font-bold flex items-center justify-center hover:scale-110 transition-transform duration-300 cursor-hover shadow-lg"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              {language === "en" ? "FR" : "EN"}
+            </motion.button>
+          </Magnetic>
+
           <Magnetic>
             <button 
               onClick={handleWaveClick}
