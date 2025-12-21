@@ -1,9 +1,8 @@
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 import heroImage from "@assets/generated_images/dark_cinematic_matte_black_lamborghini_hero_shot.png";
-import ParticleField from "@/components/3d/ParticleField";
+import Snowfall from "@/components/3d/Snowfall";
 import Magnetic from "@/components/effects/Magnetic";
-import GradientBlob from "@/components/effects/GradientBlob";
 import MorphingText from "@/components/effects/MorphingText";
 import { Canvas } from "@react-three/fiber";
 import { useWebGL } from "@/hooks/useWebGL";
@@ -53,15 +52,6 @@ export default function Hero() {
 
   return (
     <section ref={ref} className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-black">
-      <GradientBlob colors={["#7c3aed", "#1e1b4b", "#312e81"]} />
-      
-      {webglSupported && (
-        <div className="absolute inset-0 z-0 pointer-events-none opacity-60">
-          <Canvas camera={{ position: [0, 0, 1] }}>
-            <ParticleField />
-          </Canvas>
-        </div>
-      )}
 
       <motion.div 
         style={{ 
@@ -74,7 +64,7 @@ export default function Hero() {
         }}
         className="absolute inset-0 z-0"
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black z-10" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black z-10" />
         <motion.div
           className="absolute inset-0"
           style={{ filter: blurFilter }}
@@ -85,7 +75,7 @@ export default function Hero() {
             className="w-full h-full object-cover"
           />
         </motion.div>
-        <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-black/80" />
+        <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-black/60" />
       </motion.div>
 
       <div className="relative z-10 text-center flex flex-col items-center pointer-events-none">
@@ -149,6 +139,14 @@ export default function Hero() {
       <motion.div
         className="absolute bottom-0 left-0 right-0 h-64 bg-gradient-to-t from-black to-transparent z-10 pointer-events-none"
       />
+
+      {webglSupported && !isMobile && (
+        <div className="absolute inset-0 z-30 pointer-events-none">
+          <Canvas camera={{ position: [0, 0, 5], fov: 75 }}>
+            <Snowfall count={3000} />
+          </Canvas>
+        </div>
+      )}
 
       <Magnetic>
         <motion.button
