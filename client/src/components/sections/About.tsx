@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
 import { Link } from "wouter";
-import DistortedImage from "./3d/DistortedImage";
-import SilkFlow from "./3d/SilkFlow";
-import Magnetic from "@/components/Magnetic";
-import RevealText from "@/components/RevealText";
+import DistortedImage from "@/components/3d/DistortedImage";
+import SilkFlow from "@/components/3d/SilkFlow";
+import Magnetic from "@/components/effects/Magnetic";
+import RevealText from "@/components/effects/RevealText";
 
 export default function About() {
   return (

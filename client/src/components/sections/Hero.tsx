@@ -1,9 +1,9 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import heroImage from "@assets/generated_images/dark_cinematic_matte_black_lamborghini_hero_shot.png";
-import ParticleField from "./3d/ParticleField";
-import Magnetic from "@/components/Magnetic";
-import RevealText from "@/components/RevealText";
+import ParticleField from "@/components/3d/ParticleField";
+import Magnetic from "@/components/effects/Magnetic";
+import RevealText from "@/components/effects/RevealText";
 import { Canvas } from "@react-three/fiber";
 import { useWebGL } from "@/hooks/useWebGL";
 

@@ -3,8 +3,8 @@ import { Mail, MapPin, Phone, Check, ArrowDown } from "lucide-react";
 import { useState, useRef } from "react";
 import LiquidBackground from "@/components/3d/LiquidBackground";
 import ForwardWarp from "@/components/3d/ForwardWarp";
-import RevealText from "@/components/RevealText";
-import Magnetic from "@/components/Magnetic";
+import RevealText from "@/components/effects/RevealText";
+import Magnetic from "@/components/effects/Magnetic";
 
 export default function Contact() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });

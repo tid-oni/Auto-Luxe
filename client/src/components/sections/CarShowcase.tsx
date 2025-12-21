@@ -6,9 +6,9 @@ import mercedesImg from "@assets/generated_images/silver_mercedes_amg_gt_side_pr
 import audiImg from "@assets/generated_images/black_audi_r8_side_profile_dark_background.png";
 import mclarenImg from "@assets/generated_images/blue_mclaren_720s_side_profile_dark_background.png";
 import lamboImg from "@assets/generated_images/orange_lamborghini_huracan_side_profile_dark_background.png";
-import RevealText from "@/components/RevealText";
-import ParallaxCard from "@/components/ParallaxCard";
-import Magnetic from "@/components/Magnetic";
+import RevealText from "@/components/effects/RevealText";
+import ParallaxCard from "@/components/effects/ParallaxCard";
+import Magnetic from "@/components/effects/Magnetic";
 import DigitalTunnel from "@/components/3d/DigitalTunnel";
 import type { Car } from "@shared/schema";
 

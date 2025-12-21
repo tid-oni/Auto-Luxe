@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import LiquidMetal from "@/components/3d/LiquidMetal";
-import RevealText from "@/components/RevealText";
+import RevealText from "@/components/effects/RevealText";
 
 export default function Performance() {
   const containerRef = useRef<HTMLDivElement>(null);

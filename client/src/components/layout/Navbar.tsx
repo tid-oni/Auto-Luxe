@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { Minus, ChevronRight, Plus } from "lucide-react";
 import { useState, useEffect } from "react";
-import Magnetic from "@/components/Magnetic";
+import Magnetic from "@/components/effects/Magnetic";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
