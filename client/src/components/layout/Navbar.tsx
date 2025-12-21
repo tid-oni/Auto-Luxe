@@ -183,26 +183,40 @@ function MenuDropdown({ onClose }: { onClose: () => void }) {
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="absolute top-16 right-0 bg-[#0a0a0f]/90 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden min-w-[280px] border border-white/10"
+      className="absolute top-full right-0 mt-4 w-64 bg-transparent z-40 origin-top-right"
     >
-      <div className="p-4 space-y-2">
-        {menuItems.map((item, index) => (
-          <motion.button
+      <div className="flex flex-col gap-1.5 p-2 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 shadow-2xl">
+        {menuItems.map((item) => (
+          <motion.a
             key={item.id}
+            href={`#${item.id}`}
             variants={itemVariants}
-            onClick={() => handleNavClick(item.id)}
-            className={`w-full flex items-center justify-between py-4 px-6 rounded-full transition-all duration-300 group border ${
-              item.active 
-                ? "bg-[#e8f5a3] text-[#0a0a0f] border-[#e8f5a3]" 
-                : "bg-transparent hover:bg-white/5 text-[#e8f5a3] border-[#e8f5a3]/30 hover:border-[#e8f5a3]/60"
-            }`}
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick(item.id);
+            }}
+            className={`
+              relative flex items-center justify-between px-6 py-4 rounded-xl transition-all duration-300 group overflow-hidden
+              ${item.active ? 'bg-white text-black shadow-lg' : 'bg-black/80 text-white hover:bg-black'}
+            `}
             data-testid={`nav-link-${item.id}`}
           >
-            <span className="text-sm font-bold tracking-[0.2em] uppercase">{item.label}</span>
-            <ChevronRight className={`w-5 h-5 transition-transform group-hover:translate-x-1 ${
-              item.active ? "text-[#0a0a0f]" : "text-[#e8f5a3]/60"
-            }`} />
-          </motion.button>
+            {/* Slot Machine Text Effect */}
+            <div className="relative h-5 overflow-hidden font-display font-bold tracking-wider text-sm z-10">
+              <div className="flex flex-col transition-transform duration-300 group-hover:-translate-y-1/2">
+                <span className="h-5 flex items-center">{item.label}</span>
+                <span className="h-5 flex items-center">{item.label}</span>
+              </div>
+            </div>
+            
+            <span className="flex items-center justify-center w-6 h-6 relative z-10">
+              {item.active ? (
+                <ChevronRight className="w-4 h-4" />
+              ) : (
+                <span className="w-1.5 h-1.5 rounded-full bg-white opacity-0 group-hover:opacity-100 transition-opacity" />
+              )}
+            </span>
+          </motion.a>
         ))}
       </div>
     </motion.div>
