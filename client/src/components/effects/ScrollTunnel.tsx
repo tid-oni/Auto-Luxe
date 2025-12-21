@@ -1,8 +1,7 @@
-import { useRef, useMemo, useState } from "react";
+import { useRef, useMemo, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useScroll, useTransform, motion } from "framer-motion";
-import { useInView } from "react-intersection-observer";
 
 function TunnelGeometry() {
   const meshRef = useRef<THREE.Mesh>(null);
@@ -155,11 +154,21 @@ function SpeedLines() {
 }
 
 export default function ScrollTunnel() {
-  const containerRef = useRef(null);
-  const { ref: inViewRef, inView } = useInView({
-    threshold: 0.1,
-    triggerOnce: false,
-  });
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+    
+    return () => observer.disconnect();
+  }, []);
   
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -170,14 +179,11 @@ export default function ScrollTunnel() {
 
   return (
     <motion.div
-      ref={(node) => {
-        containerRef.current = node;
-        inViewRef(node);
-      }}
+      ref={containerRef}
       className="absolute inset-0 pointer-events-none z-0"
       style={{ opacity }}
     >
-      {inView && (
+      {isVisible && (
         <Canvas camera={{ position: [0, 0, 5], fov: 75 }}>
           <TunnelGeometry />
           <SpeedLines />

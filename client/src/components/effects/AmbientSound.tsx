@@ -55,32 +55,37 @@ export default function AmbientSound({ enabled = true }: AmbientSoundProps) {
   useEffect(() => {
     if (!enabled || !audioContext) return;
 
-    const handleMouseEnter = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (!target.hasAttribute("data-car-hover")) return;
+    const handleMouseOver = (e: MouseEvent) => {
+      const target = e.target as Element | null;
+      if (!target || !("closest" in target)) return;
       
-      if (!isMuted) {
-        setIsHovering(true);
-        
-        if (!isInitializedRef.current) {
-          initAudio();
-        }
-        
-        oscillatorsRef.current.forEach((osc) => {
-          const gainNode = (osc as any).gainNode as GainNode;
-          if (gainNode) {
-            gainNode.gain.linearRampToValueAtTime(0.03, audioContext.currentTime + 0.3);
-          }
-        });
+      const carElement = target.closest("[data-car-hover]");
+      if (!carElement || isMuted) return;
+      
+      setIsHovering(true);
+      
+      if (!isInitializedRef.current) {
+        initAudio();
       }
+      
+      oscillatorsRef.current.forEach((osc) => {
+        const gainNode = (osc as any).gainNode as GainNode;
+        if (gainNode) {
+          gainNode.gain.linearRampToValueAtTime(0.03, audioContext.currentTime + 0.3);
+        }
+      });
     };
 
-    const handleMouseLeave = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const relatedTarget = e.relatedTarget as HTMLElement | null;
+    const handleMouseOut = (e: MouseEvent) => {
+      const target = e.target as Element | null;
+      const relatedTarget = e.relatedTarget as Element | null;
       
-      if (!target.hasAttribute("data-car-hover")) return;
-      if (relatedTarget?.closest("[data-car-hover]")) return;
+      if (!target || !("closest" in target)) return;
+      
+      const carElement = target.closest("[data-car-hover]");
+      if (!carElement) return;
+      
+      if (relatedTarget && "closest" in relatedTarget && relatedTarget.closest("[data-car-hover]")) return;
       
       setIsHovering(false);
       
@@ -92,12 +97,12 @@ export default function AmbientSound({ enabled = true }: AmbientSoundProps) {
       });
     };
 
-    document.addEventListener("mouseenter", handleMouseEnter, true);
-    document.addEventListener("mouseleave", handleMouseLeave, true);
+    document.addEventListener("mouseover", handleMouseOver);
+    document.addEventListener("mouseout", handleMouseOut);
 
     return () => {
-      document.removeEventListener("mouseenter", handleMouseEnter, true);
-      document.removeEventListener("mouseleave", handleMouseLeave, true);
+      document.removeEventListener("mouseover", handleMouseOver);
+      document.removeEventListener("mouseout", handleMouseOut);
     };
   }, [enabled, isMuted, initAudio]);
 
