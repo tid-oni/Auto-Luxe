@@ -133,6 +133,9 @@ Actual rental process (papers, payment) continues outside the website via email 
 
 ## Recent Changes
 
+- 2025-12-21: Added admin reply feature for contact messages
+- 2025-12-21: Added Messages section in user profile showing admin replies
+- 2025-12-21: Removed Create Reservation from messages (now use reply instead)
 - 2025-12-21: Added admin panel with Fleet, Messages, Reservations, Statistics tabs
 - 2025-12-21: Added user profile modal with reservations list
 - 2025-12-21: Added accept/reject functionality for contacts and reservations
