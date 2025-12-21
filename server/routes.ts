@@ -1,13 +1,13 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCarSchema } from "@shared/schema";
+import { insertCarSchema, insertReservationSchema, insertContactSchema } from "@shared/schema";
 import { z } from "zod";
 import crypto from "crypto";
+import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
-const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString("hex");
 
 const validTokens = new Set<string>();
 
@@ -17,7 +17,7 @@ function generateToken(): string {
   return token;
 }
 
-function requireAuth(req: Request, res: Response, next: NextFunction) {
+function requireAdminAuth(req: Request, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({ error: "Unauthorized" });
@@ -36,7 +36,10 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
-  // Public: Get all cars (read-only)
+  await setupAuth(app);
+  registerAuthRoutes(app);
+  
+  // Public: Get all cars
   app.get("/api/cars", async (req, res) => {
     try {
       const cars = await storage.getAllCars();
@@ -69,8 +72,8 @@ export async function registerRoutes(
     }
   });
 
-  // Protected: Create car (requires auth)
-  app.post("/api/cars", requireAuth, async (req, res) => {
+  // Admin Protected: Create car
+  app.post("/api/cars", requireAdminAuth, async (req, res) => {
     try {
       const validated = insertCarSchema.parse(req.body);
       const car = await storage.createCar(validated);
@@ -83,8 +86,8 @@ export async function registerRoutes(
     }
   });
 
-  // Protected: Update car (requires auth)
-  app.put("/api/cars/:id", requireAuth, async (req, res) => {
+  // Admin Protected: Update car
+  app.put("/api/cars/:id", requireAdminAuth, async (req, res) => {
     try {
       const car = await storage.updateCar(req.params.id, req.body);
       if (!car) {
@@ -96,8 +99,8 @@ export async function registerRoutes(
     }
   });
 
-  // Protected: Delete car (requires auth)
-  app.delete("/api/cars/:id", requireAuth, async (req, res) => {
+  // Admin Protected: Delete car
+  app.delete("/api/cars/:id", requireAdminAuth, async (req, res) => {
     try {
       const deleted = await storage.deleteCar(req.params.id);
       if (!deleted) {
@@ -106,6 +109,47 @@ export async function registerRoutes(
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ error: "Failed to delete car" });
+    }
+  });
+
+  // User Protected: Create reservation
+  app.post("/api/reservations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const validated = insertReservationSchema.parse({ ...req.body, userId });
+      const reservation = await storage.createReservation(validated);
+      res.status(201).json(reservation);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create reservation" });
+    }
+  });
+
+  // User Protected: Get user's reservations
+  app.get("/api/reservations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const reservations = await storage.getReservationsByUser(userId);
+      res.json(reservations);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch reservations" });
+    }
+  });
+
+  // User Protected: Submit contact form (requires authentication)
+  app.post("/api/contact", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const validated = insertContactSchema.parse({ ...req.body, userId });
+      const contact = await storage.createContact(validated);
+      res.status(201).json(contact);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      res.status(500).json({ error: "Failed to submit contact" });
     }
   });
 
@@ -131,8 +175,8 @@ export async function registerRoutes(
     res.json({ success: true });
   });
 
-  // Verify token
-  app.get("/api/admin/verify", requireAuth, (req, res) => {
+  // Verify admin token
+  app.get("/api/admin/verify", requireAdminAuth, (req, res) => {
     res.json({ valid: true });
   });
 

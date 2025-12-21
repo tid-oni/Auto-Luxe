@@ -1,11 +1,13 @@
 import { Link } from "wouter";
 import { motion, AnimatePresence, Variants } from "framer-motion";
-import { Minus, ChevronRight, Plus } from "lucide-react";
+import { Minus, ChevronRight, Plus, LogIn, LogOut, User } from "lucide-react";
 import { useState, useEffect } from "react";
 import Magnetic from "@/components/effects/Magnetic";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
 
   return (
     <>
@@ -21,36 +23,37 @@ export default function Navbar() {
 
         {/* Right Actions - Grouped Together */}
         <div className="flex items-center gap-4 pointer-events-auto">
-          {/* Wave/Minus Button */}
-          <Magnetic>
-            <button className="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-transform duration-300 cursor-hover shadow-lg group">
-               <motion.svg 
-                 width="24" 
-                 height="24" 
-                 viewBox="0 0 24 24" 
-                 fill="none" 
-                 stroke="currentColor" 
-                 strokeWidth="2" 
-                 className="w-5 h-5"
-               >
-                 <motion.path 
-                   d="M2 12 Q8 4 12 12 T22 12"
-                   animate={{ 
-                     d: [
-                       "M2 12 Q8 4 12 12 T22 12",
-                       "M2 12 Q8 20 12 12 T22 12"
-                     ] 
-                   }}
-                   transition={{ 
-                     duration: 1, 
-                     repeat: Infinity, 
-                     repeatType: "reverse",
-                     ease: "easeInOut" 
-                   }}
-                 />
-               </motion.svg>
-            </button>
-          </Magnetic>
+          {/* User Auth Button */}
+          {!isLoading && (
+            <Magnetic>
+              {isAuthenticated ? (
+                <button 
+                  onClick={() => logout()}
+                  data-testid="button-logout"
+                  className="h-12 px-6 rounded-full bg-primary/20 text-white flex items-center gap-3 hover:scale-105 transition-transform duration-300 shadow-lg cursor-hover border border-primary/30"
+                >
+                  {user?.profileImageUrl ? (
+                    <img src={user.profileImageUrl} alt="" className="w-6 h-6 rounded-full" />
+                  ) : (
+                    <User className="w-4 h-4" />
+                  )}
+                  <span className="text-xs font-bold tracking-widest uppercase hidden md:block">
+                    {user?.firstName || "Account"}
+                  </span>
+                  <LogOut className="w-4 h-4" />
+                </button>
+              ) : (
+                <a
+                  href="/api/login"
+                  data-testid="button-login-nav"
+                  className="h-12 px-6 rounded-full bg-primary text-white flex items-center gap-3 hover:scale-105 transition-transform duration-300 shadow-lg cursor-hover"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span className="text-xs font-bold tracking-widest uppercase">SIGN IN</span>
+                </a>
+              )}
+            </Magnetic>
+          )}
 
           {/* Let's Talk Button */}
           <Magnetic>

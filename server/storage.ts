@@ -1,6 +1,6 @@
-import { type User, type InsertUser, type Car, type InsertCar, users, cars } from "@shared/schema";
+import { type Car, type InsertCar, type Reservation, type InsertReservation, type ContactSubmission, type InsertContact, cars, reservations, contactSubmissions } from "@shared/schema";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import pg from "pg";
 
 const pool = new pg.Pool({
@@ -10,34 +10,22 @@ const pool = new pg.Pool({
 export const db = drizzle(pool);
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
-  
   getAllCars(): Promise<Car[]>;
   getCarById(id: string): Promise<Car | undefined>;
   createCar(car: InsertCar): Promise<Car>;
   updateCar(id: string, car: Partial<InsertCar>): Promise<Car | undefined>;
   deleteCar(id: string): Promise<boolean>;
   getFeaturedCars(): Promise<Car[]>;
+  
+  createReservation(reservation: InsertReservation): Promise<Reservation>;
+  getReservationsByUser(userId: string): Promise<Reservation[]>;
+  getReservationById(id: string): Promise<Reservation | undefined>;
+  updateReservationStatus(id: string, status: string): Promise<Reservation | undefined>;
+  
+  createContact(contact: InsertContact): Promise<ContactSubmission>;
 }
 
 export class DatabaseStorage implements IStorage {
-  async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user;
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
-    return user;
-  }
-
   async getAllCars(): Promise<Car[]> {
     return await db.select().from(cars);
   }
@@ -64,6 +52,30 @@ export class DatabaseStorage implements IStorage {
 
   async getFeaturedCars(): Promise<Car[]> {
     return await db.select().from(cars).where(eq(cars.featured, true));
+  }
+
+  async createReservation(insertReservation: InsertReservation): Promise<Reservation> {
+    const [reservation] = await db.insert(reservations).values(insertReservation).returning();
+    return reservation;
+  }
+
+  async getReservationsByUser(userId: string): Promise<Reservation[]> {
+    return await db.select().from(reservations).where(eq(reservations.userId, userId)).orderBy(desc(reservations.createdAt));
+  }
+
+  async getReservationById(id: string): Promise<Reservation | undefined> {
+    const [reservation] = await db.select().from(reservations).where(eq(reservations.id, id));
+    return reservation;
+  }
+
+  async updateReservationStatus(id: string, status: string): Promise<Reservation | undefined> {
+    const [reservation] = await db.update(reservations).set({ status }).where(eq(reservations.id, id)).returning();
+    return reservation;
+  }
+
+  async createContact(insertContact: InsertContact): Promise<ContactSubmission> {
+    const [contact] = await db.insert(contactSubmissions).values(insertContact).returning();
+    return contact;
   }
 }
 

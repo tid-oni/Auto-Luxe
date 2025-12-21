@@ -5,17 +5,26 @@ import LiquidBackground from "@/components/3d/LiquidBackground";
 import ForwardWarp from "@/components/3d/ForwardWarp";
 import RevealText from "@/components/effects/RevealText";
 import Magnetic from "@/components/effects/Magnetic";
+import AuthModal from "@/components/effects/AuthModal";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Contact() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const confirmationRef = useRef<HTMLDivElement>(null);
+  const { user, isAuthenticated } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!formData.name || !formData.email || !formData.message) {
+      return;
+    }
+
+    if (!isAuthenticated) {
+      setShowAuthModal(true);
       return;
     }
 
@@ -27,6 +36,7 @@ export default function Contact() {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify(formData),
       });
 
@@ -240,6 +250,12 @@ export default function Contact() {
           </motion.section>
         )}
       </AnimatePresence>
+
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        message="Please sign in to send a reservation request"
+      />
     </>
   );
 }

@@ -47,6 +47,9 @@ client/src/components/
 ### Tables
 - `ContactSubmissions` - Stores contact form submissions
 - `Cars` - Vehicle fleet management
+- `users` - User accounts (Replit Auth)
+- `sessions` - User sessions (Replit Auth)
+- `reservations` - Car reservations linked to users
 
 ## API Endpoints
 
@@ -61,7 +64,16 @@ client/src/components/
 | POST | /api/admin/login | No | Admin login |
 | POST | /api/admin/logout | Yes | Admin logout |
 | GET | /api/admin/verify | Yes | Verify token |
-| POST | /api/contact | No | Submit contact form |
+| POST | /api/contact | Yes | Submit contact form |
+| GET | /api/auth/user | No | Get current user |
+| GET | /api/login | No | Initiate Replit Auth login |
+| GET | /api/logout | No | Logout current user |
+
+## Authentication
+
+Two authentication systems:
+- **Admin Auth**: Token-based authentication for the `/admin` panel
+- **User Auth**: Replit Auth (OIDC) for customer login/logout with social providers
 
 ## Admin Panel
 
@@ -87,3 +99,7 @@ Access at `/admin` route. Default credentials:
 - 2025-12-21: Added admin panel with car management to C# backend
 - 2025-12-21: Added token-based authentication
 - 2025-12-21: Added Cars table and CRUD operations
+- 2025-12-21: Integrated Replit Auth (OIDC) for user authentication
+- 2025-12-21: Added 3D login modal (AuthModal) with Lusion-style particle effects
+- 2025-12-21: Updated Contact form to require authentication for reservations
+- 2025-12-21: Added user login/logout buttons to Navbar
