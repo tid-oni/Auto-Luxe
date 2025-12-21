@@ -17,12 +17,26 @@ A premium luxury exotic car rental website with high-end WebGL effects and anima
 #### Component Structure
 ```
 client/src/components/
-├── 3d/          # WebGL/Three.js 3D effects
-├── effects/     # Animation effects (Magnetic, RevealText, ParallaxCard)
+├── 3d/          # WebGL/Three.js 3D effects (ParticleField, ChromeShader)
+├── effects/     # Animation effects:
+│   ├── GlitchText      - Random character glitch animations
+│   ├── GradientBlob    - Animated gradient mesh backgrounds
+│   ├── ImageReveal     - Dramatic scroll-triggered image reveals
+│   ├── Magnetic        - Magnetic hover attraction effect
+│   ├── MorphingText    - Word cycling with blur transitions
+│   ├── ParallaxCard    - 3D tilt with glare effect on hover
+│   ├── RevealText      - Scroll-based text reveal
+│   ├── ScrollVelocity  - Velocity-based scroll marquee
+│   └── SplitText       - Character-by-character stagger animations
 ├── layout/      # Layout components (Navbar, Preloader, CustomCursor)
 ├── sections/    # Page sections (Hero, About, CarShowcase, Contact)
 └── ui/          # UI primitives (button, input, dialog)
 ```
+
+#### Performance Notes
+- Custom cursor and heavy effects skip rendering on touch devices (pointer: coarse)
+- Effects respect prefers-reduced-motion user preference
+- WebGL canvas disabled when not supported or on mobile
 
 ### Backend (Node.js - Replit)
 - Location: `server/`
@@ -82,6 +96,10 @@ Access at `/admin` route. Default credentials:
 
 ## Recent Changes
 
+- 2025-12-21: Added Lusion-inspired visual effects (GlitchText, GradientBlob, ImageReveal, MorphingText, ScrollVelocity, SplitText)
+- 2025-12-21: Enhanced CustomCursor with smooth glow trail, mobile detection
+- 2025-12-21: Enhanced ParallaxCard with glare effect and 3D tilt
+- 2025-12-21: Optimized Hero with MotionValue-based mouse parallax
 - 2025-12-21: Cleaned up and reorganized frontend component structure
 - 2025-12-21: Removed unused UI and 3D components
 - 2025-12-21: Added admin panel with car management to C# backend
