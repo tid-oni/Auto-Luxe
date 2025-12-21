@@ -1,7 +1,8 @@
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import heroImage from "@assets/generated_images/dark_cinematic_matte_black_lamborghini_hero_shot.png";
 import ParticleField from "@/components/3d/ParticleField";
+import HolographicReveal from "@/components/effects/HolographicReveal";
 import Magnetic from "@/components/effects/Magnetic";
 import RevealText from "@/components/effects/RevealText";
 import { Canvas } from "@react-three/fiber";
@@ -12,6 +13,7 @@ export default function Hero() {
   const { language } = useLanguage();
   const ref = useRef(null);
   const webglSupported = useWebGL();
+  const [showHolographic, setShowHolographic] = useState(true);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
@@ -23,11 +25,16 @@ export default function Hero() {
 
   return (
     <section ref={ref} className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-black">
-      {/* 3D Particle Field Background */}
+      {/* 3D Background with ParticleField and HolographicReveal */}
       {webglSupported && (
         <div className="absolute inset-0 z-0 pointer-events-none">
-          <Canvas camera={{ position: [0, 0, 1] }}>
-            <ParticleField />
+          <Canvas camera={{ position: [0, 0, 5], fov: 60 }}>
+            <group position={[0, 0, 4]}>
+              <ParticleField />
+            </group>
+            {showHolographic && (
+              <HolographicReveal onComplete={() => setShowHolographic(false)} />
+            )}
           </Canvas>
         </div>
       )}

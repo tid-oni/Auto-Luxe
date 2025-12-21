@@ -12,6 +12,7 @@ import Magnetic from "@/components/effects/Magnetic";
 import DigitalTunnel from "@/components/3d/DigitalTunnel";
 import ReservationModal from "@/components/effects/ReservationModal";
 import AuthModal from "@/components/effects/AuthModal";
+import SpecCard3D from "@/components/effects/SpecCard3D";
 import type { Car } from "@shared/schema";
 import { useLanguage } from "@/i18n/LanguageContext";
 
@@ -166,7 +167,7 @@ export default function CarShowcase() {
               }`}
             >
               <ParallaxCard className="flex-1 w-full" intensity={15}>
-                <div className="relative group cursor-hover">
+                <div className="relative group cursor-hover" data-car-hover>
                   <div className={`absolute inset-0 border border-t-0 border-l-0 ${car.accent} translate-x-4 translate-y-4 transition-transform group-hover:translate-x-2 group-hover:translate-y-2`} />
                   <div className="relative overflow-hidden aspect-[16/9] bg-secondary/20">
                     <motion.img
@@ -182,10 +183,25 @@ export default function CarShowcase() {
 
               <div className="flex-1 space-y-8">
                 <RevealText text={car.name} className="text-3xl md:text-5xl font-display font-bold" />
-                <div className="flex gap-8 text-sm font-mono text-muted-foreground">
-                  <span className="border-b border-primary/30 pb-1">{car.acceleration} 0-60</span>
-                  <span className="border-b border-primary/30 pb-1">{car.horsepower} HP</span>
-                  <span className="border-b border-primary/30 pb-1">{car.topSpeed} KM/H</span>
+                <div className="grid grid-cols-3 gap-4">
+                  <SpecCard3D 
+                    label="0-60 MPH" 
+                    value={car.acceleration} 
+                    icon="🏎️" 
+                    delay={0}
+                  />
+                  <SpecCard3D 
+                    label="HORSEPOWER" 
+                    value={`${car.horsepower}`} 
+                    icon="⚡" 
+                    delay={0.1}
+                  />
+                  <SpecCard3D 
+                    label="TOP SPEED" 
+                    value={`${car.topSpeed}`} 
+                    icon="🔥" 
+                    delay={0.2}
+                  />
                 </div>
                 <div className="flex items-center justify-between border-t border-white/10 pt-8">
                   <span className="text-2xl font-light">${car.pricePerDay?.toLocaleString()}{t.fleet.perDay}</span>

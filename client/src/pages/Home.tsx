@@ -14,6 +14,10 @@ import Magnetic from "@/components/effects/Magnetic";
 import Preloader from "@/components/layout/Preloader";
 import ScrollProgress from "@/components/layout/ScrollProgress";
 import RevealText from "@/components/effects/RevealText";
+import CursorLight from "@/components/effects/CursorLight";
+import AmbientSound from "@/components/effects/AmbientSound";
+import VolumetricLight from "@/components/effects/VolumetricLight";
+import ScrollTunnel from "@/components/effects/ScrollTunnel";
 
 import FluidBlob from "@/components/3d/FluidBlob";
 
@@ -23,6 +27,8 @@ export default function Home() {
       <div className="bg-background min-h-screen text-foreground selection:bg-primary selection:text-white">
         <Preloader />
         <CustomCursor />
+        <CursorLight />
+        <AmbientSound />
         <ScrollProgress />
         <Noise />
         <Navbar />
@@ -30,13 +36,20 @@ export default function Home() {
         <main>
           <Hero />
           <MarqueeText text="PERFORMANCE • LUXURY • VELOCITY • PRECISION" />
-          <CarShowcase />
+          <div className="relative">
+            <VolumetricLight position="left" />
+            <VolumetricLight position="right" color="rgba(59, 130, 246, 0.1)" />
+            <CarShowcase />
+          </div>
           <Experience />
           <Performance />
           <GlobalReach />
           <About />
           
           <section className="min-h-screen flex flex-col items-center justify-center bg-black relative overflow-hidden">
+            {/* Scroll Tunnel Effect */}
+            <ScrollTunnel />
+            
             {/* Gradient Blend - Top */}
             <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-black to-transparent z-20 pointer-events-none" />
             
