@@ -1,6 +1,6 @@
 import { type Car, type InsertCar, type Reservation, type InsertReservation, type ContactSubmission, type InsertContact, cars, reservations, contactSubmissions } from "@shared/schema";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import pg from "pg";
 
 const pool = new pg.Pool({
@@ -19,10 +19,15 @@ export interface IStorage {
   
   createReservation(reservation: InsertReservation): Promise<Reservation>;
   getReservationsByUser(userId: string): Promise<Reservation[]>;
+  getAllReservations(): Promise<Reservation[]>;
   getReservationById(id: string): Promise<Reservation | undefined>;
-  updateReservationStatus(id: string, status: string): Promise<Reservation | undefined>;
+  updateReservationStatus(id: string, status: string, adminResponse?: string): Promise<Reservation | undefined>;
   
   createContact(contact: InsertContact): Promise<ContactSubmission>;
+  getAllContacts(): Promise<ContactSubmission[]>;
+  updateContactStatus(id: string, status: string, adminResponse?: string): Promise<ContactSubmission | undefined>;
+  
+  getCarRentalStats(): Promise<{ carId: string; carName: string; count: number }[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -63,19 +68,59 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(reservations).where(eq(reservations.userId, userId)).orderBy(desc(reservations.createdAt));
   }
 
+  async getAllReservations(): Promise<Reservation[]> {
+    return await db.select().from(reservations).orderBy(desc(reservations.createdAt));
+  }
+
   async getReservationById(id: string): Promise<Reservation | undefined> {
     const [reservation] = await db.select().from(reservations).where(eq(reservations.id, id));
     return reservation;
   }
 
-  async updateReservationStatus(id: string, status: string): Promise<Reservation | undefined> {
-    const [reservation] = await db.update(reservations).set({ status }).where(eq(reservations.id, id)).returning();
+  async updateReservationStatus(id: string, status: string, adminResponse?: string): Promise<Reservation | undefined> {
+    const updates: { status: string; adminResponse?: string } = { status };
+    if (adminResponse !== undefined) {
+      updates.adminResponse = adminResponse;
+    }
+    const [reservation] = await db.update(reservations).set(updates).where(eq(reservations.id, id)).returning();
     return reservation;
   }
 
   async createContact(insertContact: InsertContact): Promise<ContactSubmission> {
     const [contact] = await db.insert(contactSubmissions).values(insertContact).returning();
     return contact;
+  }
+
+  async getAllContacts(): Promise<ContactSubmission[]> {
+    return await db.select().from(contactSubmissions).orderBy(desc(contactSubmissions.createdAt));
+  }
+
+  async updateContactStatus(id: string, status: string, adminResponse?: string): Promise<ContactSubmission | undefined> {
+    const updates: { status: string; adminResponse?: string } = { status };
+    if (adminResponse !== undefined) {
+      updates.adminResponse = adminResponse;
+    }
+    const [contact] = await db.update(contactSubmissions).set(updates).where(eq(contactSubmissions.id, id)).returning();
+    return contact;
+  }
+
+  async getCarRentalStats(): Promise<{ carId: string; carName: string; count: number }[]> {
+    const result = await db
+      .select({
+        carId: reservations.carId,
+        carName: cars.name,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(reservations)
+      .leftJoin(cars, eq(reservations.carId, cars.id))
+      .groupBy(reservations.carId, cars.name)
+      .orderBy(desc(sql`count(*)`));
+    
+    return result.map(r => ({
+      carId: r.carId,
+      carName: r.carName || "Unknown Car",
+      count: r.count,
+    }));
   }
 }
 

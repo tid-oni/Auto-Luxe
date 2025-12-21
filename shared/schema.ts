@@ -38,6 +38,7 @@ export const reservations = pgTable("reservations", {
   totalPrice: integer("total_price").notNull(),
   status: text("status").notNull().default("pending"),
   message: text("message"),
+  adminResponse: text("admin_response"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -55,6 +56,8 @@ export const contactSubmissions = pgTable("contact_submissions", {
   email: text("email").notNull(),
   message: text("message").notNull(),
   userId: varchar("user_id"),
+  status: text("status").notNull().default("pending"),
+  adminResponse: text("admin_response"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

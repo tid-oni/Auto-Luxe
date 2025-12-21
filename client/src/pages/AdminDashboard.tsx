@@ -4,10 +4,17 @@ import { useLocation } from "wouter";
 import { Canvas } from "@react-three/fiber";
 import { useWebGL } from "@/hooks/useWebGL";
 import ParticleField from "@/components/3d/ParticleField";
-import type { Car } from "@shared/schema";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import type { Car, ContactSubmission, Reservation } from "@shared/schema";
+
+type TabType = "fleet" | "messages" | "reservations" | "statistics";
 
 export default function AdminDashboard() {
+  const [activeTab, setActiveTab] = useState<TabType>("fleet");
   const [cars, setCars] = useState<Car[]>([]);
+  const [contacts, setContacts] = useState<ContactSubmission[]>([]);
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [stats, setStats] = useState<any>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingCar, setEditingCar] = useState<Car | null>(null);
   const [loading, setLoading] = useState(true);
@@ -39,7 +46,7 @@ export default function AdminDashboard() {
           setLocation("/admin");
           return;
         }
-        fetchCars();
+        fetchAllData();
       } catch {
         localStorage.removeItem("adminToken");
         setLocation("/admin");
@@ -48,13 +55,22 @@ export default function AdminDashboard() {
     verifyToken();
   }, [setLocation]);
 
-  const fetchCars = async () => {
+  const fetchAllData = async () => {
+    setLoading(true);
     try {
-      const res = await fetch("/api/cars");
-      const data = await res.json();
-      setCars(data);
+      const [carsRes, contactsRes, reservationsRes, statsRes] = await Promise.all([
+        fetch("/api/cars"),
+        fetch("/api/admin/contacts", { headers: getAuthHeaders() }),
+        fetch("/api/admin/reservations", { headers: getAuthHeaders() }),
+        fetch("/api/admin/stats", { headers: getAuthHeaders() }),
+      ]);
+      
+      setCars(await carsRes.json());
+      setContacts(await contactsRes.json());
+      setReservations(await reservationsRes.json());
+      setStats(await statsRes.json());
     } catch (error) {
-      console.error("Failed to fetch cars");
+      console.error("Failed to fetch data");
     } finally {
       setLoading(false);
     }
@@ -72,7 +88,7 @@ export default function AdminDashboard() {
     setLocation("/admin");
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDeleteCar = async (id: string) => {
     if (!confirm("Are you sure you want to delete this car?")) return;
     
     try {
@@ -90,6 +106,45 @@ export default function AdminDashboard() {
       console.error("Failed to delete car");
     }
   };
+
+  const handleUpdateContact = async (id: string, status: string) => {
+    try {
+      const res = await fetch(`/api/admin/contacts/${id}`, {
+        method: "PATCH",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setContacts(contacts.map(c => c.id === id ? updated : c));
+      }
+    } catch (error) {
+      console.error("Failed to update contact");
+    }
+  };
+
+  const handleUpdateReservation = async (id: string, status: string) => {
+    try {
+      const res = await fetch(`/api/admin/reservations/${id}`, {
+        method: "PATCH",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setReservations(reservations.map(r => r.id === id ? updated : r));
+      }
+    } catch (error) {
+      console.error("Failed to update reservation");
+    }
+  };
+
+  const tabs = [
+    { id: "fleet", label: "Fleet", count: cars.length },
+    { id: "messages", label: "Messages", count: contacts.filter(c => c.status === "pending").length },
+    { id: "reservations", label: "Reservations", count: reservations.filter(r => r.status === "pending").length },
+    { id: "statistics", label: "Statistics", count: null },
+  ];
 
   return (
     <div className="min-h-screen bg-black relative">
@@ -132,65 +187,72 @@ export default function AdminDashboard() {
               </motion.button>
             </div>
           </div>
+
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="flex gap-1">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as TabType)}
+                  data-testid={`tab-${tab.id}`}
+                  className={`px-6 py-3 text-sm font-bold tracking-wider uppercase transition-all relative ${
+                    activeTab === tab.id
+                      ? "text-primary"
+                      : "text-white/50 hover:text-white"
+                  }`}
+                >
+                  {tab.label}
+                  {tab.count !== null && tab.count > 0 && (
+                    <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
+                      activeTab === tab.id ? "bg-primary text-black" : "bg-white/20"
+                    }`}>
+                      {tab.count}
+                    </span>
+                  )}
+                  {activeTab === tab.id && (
+                    <motion.div
+                      layoutId="activeTab"
+                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
         </header>
 
         <main className="max-w-7xl mx-auto px-6 py-8">
-          <div className="flex items-center justify-between mb-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <h2 className="text-4xl font-display font-bold text-white mb-2">
-                Fleet Management
-              </h2>
-              <p className="text-white/50">
-                {cars.length} vehicles in your collection
-              </p>
-            </motion.div>
-
-            <motion.button
-              onClick={() => setShowAddModal(true)}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              data-testid="button-add-car"
-              className="px-6 py-3 bg-gradient-to-r from-primary to-primary/80 text-black font-bold rounded-lg uppercase tracking-widest text-sm"
-            >
-              + Add Vehicle
-            </motion.button>
-          </div>
-
           {loading ? (
             <div className="flex items-center justify-center py-20">
               <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
             </div>
-          ) : cars.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-center py-20"
-            >
-              <p className="text-white/50 text-lg mb-4">No vehicles in your fleet yet</p>
-              <button
-                onClick={() => setShowAddModal(true)}
-                className="text-primary hover:underline"
-              >
-                Add your first vehicle
-              </button>
-            </motion.div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {cars.map((car, index) => (
-                <CarCard
-                  key={car.id}
-                  car={car}
-                  index={index}
-                  onEdit={() => setEditingCar(car)}
-                  onDelete={() => handleDelete(car.id)}
+            <>
+              {activeTab === "fleet" && (
+                <FleetSection
+                  cars={cars}
+                  onAdd={() => setShowAddModal(true)}
+                  onEdit={setEditingCar}
+                  onDelete={handleDeleteCar}
                 />
-              ))}
-            </div>
+              )}
+              {activeTab === "messages" && (
+                <MessagesSection
+                  contacts={contacts}
+                  onUpdate={handleUpdateContact}
+                />
+              )}
+              {activeTab === "reservations" && (
+                <ReservationsSection
+                  reservations={reservations}
+                  cars={cars}
+                  onUpdate={handleUpdateReservation}
+                />
+              )}
+              {activeTab === "statistics" && (
+                <StatisticsSection stats={stats} />
+              )}
+            </>
           )}
         </main>
       </div>
@@ -204,7 +266,7 @@ export default function AdminDashboard() {
               setEditingCar(null);
             }}
             onSave={() => {
-              fetchCars();
+              fetchAllData();
               setShowAddModal(false);
               setEditingCar(null);
             }}
@@ -215,12 +277,302 @@ export default function AdminDashboard() {
   );
 }
 
-function CarCard({
-  car,
-  index,
-  onEdit,
-  onDelete,
-}: {
+function FleetSection({ cars, onAdd, onEdit, onDelete }: {
+  cars: Car[];
+  onAdd: () => void;
+  onEdit: (car: Car) => void;
+  onDelete: (id: string) => void;
+}) {
+  return (
+    <>
+      <div className="flex items-center justify-between mb-8">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <h2 className="text-4xl font-display font-bold text-white mb-2">Fleet Management</h2>
+          <p className="text-white/50">{cars.length} vehicles in your collection</p>
+        </motion.div>
+
+        <motion.button
+          onClick={onAdd}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          data-testid="button-add-car"
+          className="px-6 py-3 bg-gradient-to-r from-primary to-primary/80 text-black font-bold rounded-lg uppercase tracking-widest text-sm"
+        >
+          + Add Vehicle
+        </motion.button>
+      </div>
+
+      {cars.length === 0 ? (
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-20">
+          <p className="text-white/50 text-lg mb-4">No vehicles in your fleet yet</p>
+          <button onClick={onAdd} className="text-primary hover:underline">Add your first vehicle</button>
+        </motion.div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {cars.map((car, index) => (
+            <CarCard key={car.id} car={car} index={index} onEdit={() => onEdit(car)} onDelete={() => onDelete(car.id)} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function MessagesSection({ contacts, onUpdate }: {
+  contacts: ContactSubmission[];
+  onUpdate: (id: string, status: string) => void;
+}) {
+  const pendingContacts = contacts.filter(c => c.status === "pending");
+  const processedContacts = contacts.filter(c => c.status !== "pending");
+
+  return (
+    <>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+        <h2 className="text-4xl font-display font-bold text-white mb-2">Messages</h2>
+        <p className="text-white/50">{pendingContacts.length} pending, {processedContacts.length} processed</p>
+      </motion.div>
+
+      {contacts.length === 0 ? (
+        <div className="text-center py-20 text-white/50">No messages yet</div>
+      ) : (
+        <div className="space-y-4">
+          {contacts.map((contact, index) => (
+            <motion.div
+              key={contact.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+              className={`backdrop-blur-xl border rounded-xl p-6 ${
+                contact.status === "pending" 
+                  ? "bg-white/5 border-primary/30" 
+                  : "bg-white/5 border-white/10"
+              }`}
+              data-testid={`message-${contact.id}`}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2">
+                    <h3 className="text-lg font-bold text-white">{contact.name}</h3>
+                    <span className={`px-2 py-0.5 text-xs font-bold rounded uppercase ${
+                      contact.status === "pending" ? "bg-yellow-500/20 text-yellow-400" :
+                      contact.status === "accepted" ? "bg-green-500/20 text-green-400" :
+                      "bg-red-500/20 text-red-400"
+                    }`}>
+                      {contact.status}
+                    </span>
+                  </div>
+                  <p className="text-white/50 text-sm mb-2">{contact.email}</p>
+                  <p className="text-white/80">{contact.message}</p>
+                  <p className="text-white/30 text-xs mt-3">
+                    {contact.createdAt ? new Date(contact.createdAt).toLocaleString() : "Unknown date"}
+                  </p>
+                </div>
+
+                {contact.status === "pending" && (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => onUpdate(contact.id, "accepted")}
+                      data-testid={`accept-message-${contact.id}`}
+                      className="px-4 py-2 bg-green-500/20 hover:bg-green-500/30 text-green-400 text-sm rounded-lg transition-colors"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      onClick={() => onUpdate(contact.id, "rejected")}
+                      data-testid={`reject-message-${contact.id}`}
+                      className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 text-sm rounded-lg transition-colors"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function ReservationsSection({ reservations, cars, onUpdate }: {
+  reservations: Reservation[];
+  cars: Car[];
+  onUpdate: (id: string, status: string) => void;
+}) {
+  const getCarName = (carId: string) => {
+    const car = cars.find(c => c.id === carId);
+    return car ? `${car.brand} ${car.model}` : "Unknown Car";
+  };
+
+  const pendingReservations = reservations.filter(r => r.status === "pending");
+
+  return (
+    <>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+        <h2 className="text-4xl font-display font-bold text-white mb-2">Reservations</h2>
+        <p className="text-white/50">{pendingReservations.length} pending, {reservations.length} total</p>
+      </motion.div>
+
+      {reservations.length === 0 ? (
+        <div className="text-center py-20 text-white/50">No reservations yet</div>
+      ) : (
+        <div className="space-y-4">
+          {reservations.map((reservation, index) => (
+            <motion.div
+              key={reservation.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+              className={`backdrop-blur-xl border rounded-xl p-6 ${
+                reservation.status === "pending" 
+                  ? "bg-white/5 border-primary/30" 
+                  : "bg-white/5 border-white/10"
+              }`}
+              data-testid={`reservation-${reservation.id}`}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2">
+                    <h3 className="text-lg font-bold text-white">{getCarName(reservation.carId)}</h3>
+                    <span className={`px-2 py-0.5 text-xs font-bold rounded uppercase ${
+                      reservation.status === "pending" ? "bg-yellow-500/20 text-yellow-400" :
+                      reservation.status === "accepted" ? "bg-green-500/20 text-green-400" :
+                      "bg-red-500/20 text-red-400"
+                    }`}>
+                      {reservation.status}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                    <div>
+                      <p className="text-white/40">Start Date</p>
+                      <p className="text-white">{reservation.startDate}</p>
+                    </div>
+                    <div>
+                      <p className="text-white/40">End Date</p>
+                      <p className="text-white">{reservation.endDate}</p>
+                    </div>
+                    <div>
+                      <p className="text-white/40">Total Price</p>
+                      <p className="text-primary font-bold">${reservation.totalPrice.toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <p className="text-white/40">User ID</p>
+                      <p className="text-white/60 text-xs truncate">{reservation.userId}</p>
+                    </div>
+                  </div>
+                  {reservation.message && (
+                    <p className="text-white/60 mt-3 text-sm">"{reservation.message}"</p>
+                  )}
+                </div>
+
+                {reservation.status === "pending" && (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => onUpdate(reservation.id, "accepted")}
+                      data-testid={`accept-reservation-${reservation.id}`}
+                      className="px-4 py-2 bg-green-500/20 hover:bg-green-500/30 text-green-400 text-sm rounded-lg transition-colors"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      onClick={() => onUpdate(reservation.id, "rejected")}
+                      data-testid={`reject-reservation-${reservation.id}`}
+                      className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 text-sm rounded-lg transition-colors"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function StatisticsSection({ stats }: { stats: any }) {
+  if (!stats) return <div className="text-center py-20 text-white/50">Loading statistics...</div>;
+
+  const chartData = stats.carRentalStats?.map((s: any) => ({
+    name: s.carName.length > 15 ? s.carName.substring(0, 15) + "..." : s.carName,
+    rentals: s.count,
+  })) || [];
+
+  return (
+    <>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+        <h2 className="text-4xl font-display font-bold text-white mb-2">Statistics</h2>
+        <p className="text-white/50">Overview of your rental business</p>
+      </motion.div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <StatCard label="Total Cars" value={stats.totalCars} color="primary" />
+        <StatCard label="Total Reservations" value={stats.totalReservations} color="blue" />
+        <StatCard label="Pending Reservations" value={stats.pendingReservations} color="yellow" />
+        <StatCard label="Pending Messages" value={stats.pendingContacts} color="purple" />
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-6"
+      >
+        <h3 className="text-xl font-display font-bold text-white mb-6">Most Rented Cars</h3>
+        
+        {chartData.length === 0 ? (
+          <div className="text-center py-10 text-white/50">No rental data yet</div>
+        ) : (
+          <div className="h-80">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+                <XAxis dataKey="name" stroke="#666" fontSize={12} />
+                <YAxis stroke="#666" fontSize={12} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#1a1a1a",
+                    border: "1px solid #333",
+                    borderRadius: "8px",
+                  }}
+                  labelStyle={{ color: "#fff" }}
+                />
+                <Bar dataKey="rentals" fill="#a78bfa" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </motion.div>
+    </>
+  );
+}
+
+function StatCard({ label, value, color }: { label: string; value: number; color: string }) {
+  const colorClasses = {
+    primary: "from-primary/20 to-primary/5 border-primary/30",
+    blue: "from-blue-500/20 to-blue-500/5 border-blue-500/30",
+    yellow: "from-yellow-500/20 to-yellow-500/5 border-yellow-500/30",
+    purple: "from-purple-500/20 to-purple-500/5 border-purple-500/30",
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className={`backdrop-blur-xl bg-gradient-to-br ${colorClasses[color as keyof typeof colorClasses]} border rounded-xl p-6`}
+    >
+      <p className="text-white/50 text-sm uppercase tracking-wider mb-2">{label}</p>
+      <p className="text-4xl font-display font-bold text-white">{value}</p>
+    </motion.div>
+  );
+}
+
+function CarCard({ car, index, onEdit, onDelete }: {
   car: Car;
   index: number;
   onEdit: () => void;
@@ -235,17 +587,11 @@ function CarCard({
       data-testid={`card-car-${car.id}`}
     >
       <div className="aspect-video relative overflow-hidden">
-        <img
-          src={car.imageUrl}
-          alt={car.name}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-        />
+        <img src={car.imageUrl} alt={car.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
         
         {car.featured && (
-          <span className="absolute top-3 left-3 px-2 py-1 bg-primary text-black text-xs font-bold rounded uppercase">
-            Featured
-          </span>
+          <span className="absolute top-3 left-3 px-2 py-1 bg-primary text-black text-xs font-bold rounded uppercase">Featured</span>
         )}
         
         <span className={`absolute top-3 right-3 px-2 py-1 text-xs font-bold rounded uppercase ${
@@ -256,31 +602,19 @@ function CarCard({
       </div>
 
       <div className="p-5">
-        <h3 className="text-xl font-display font-bold text-white mb-1">
-          {car.brand} {car.model}
-        </h3>
+        <h3 className="text-xl font-display font-bold text-white mb-1">{car.brand} {car.model}</h3>
         <p className="text-white/50 text-sm mb-3">{car.year} • {car.category}</p>
         
         <div className="flex items-center justify-between text-sm">
-          <span className="text-primary font-bold">
-            ${car.pricePerDay.toLocaleString()}/day
-          </span>
+          <span className="text-primary font-bold">${car.pricePerDay.toLocaleString()}/day</span>
           <span className="text-white/40">{car.horsepower} HP</span>
         </div>
 
         <div className="flex gap-2 mt-4 pt-4 border-t border-white/10">
-          <button
-            onClick={onEdit}
-            data-testid={`button-edit-car-${car.id}`}
-            className="flex-1 py-2 bg-white/10 hover:bg-white/20 text-white text-sm rounded-lg transition-colors"
-          >
+          <button onClick={onEdit} data-testid={`button-edit-car-${car.id}`} className="flex-1 py-2 bg-white/10 hover:bg-white/20 text-white text-sm rounded-lg transition-colors">
             Edit
           </button>
-          <button
-            onClick={onDelete}
-            data-testid={`button-delete-car-${car.id}`}
-            className="flex-1 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm rounded-lg transition-colors"
-          >
+          <button onClick={onDelete} data-testid={`button-delete-car-${car.id}`} className="flex-1 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm rounded-lg transition-colors">
             Delete
           </button>
         </div>
@@ -289,11 +623,7 @@ function CarCard({
   );
 }
 
-function CarFormModal({
-  car,
-  onClose,
-  onSave,
-}: {
+function CarFormModal({ car, onClose, onSave }: {
   car: Car | null;
   onClose: () => void;
   onSave: () => void;
@@ -368,20 +698,13 @@ function CarFormModal({
           <h3 className="text-xl font-display font-bold text-white">
             {car ? "Edit Vehicle" : "Add New Vehicle"}
           </h3>
-          <button
-            onClick={onClose}
-            className="text-white/50 hover:text-white text-2xl"
-          >
-            ×
-          </button>
+          <button onClick={onClose} className="text-white/50 hover:text-white text-2xl">×</button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">
-                Brand
-              </label>
+              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Brand</label>
               <input
                 type="text"
                 value={formData.brand}
@@ -392,9 +715,7 @@ function CarFormModal({
               />
             </div>
             <div>
-              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">
-                Model
-              </label>
+              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Model</label>
               <input
                 type="text"
                 value={formData.model}
@@ -407,9 +728,7 @@ function CarFormModal({
           </div>
 
           <div>
-            <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">
-              Display Name
-            </label>
+            <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Display Name</label>
             <input
               type="text"
               value={formData.name}
@@ -423,9 +742,7 @@ function CarFormModal({
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">
-                Year
-              </label>
+              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Year</label>
               <input
                 type="number"
                 value={formData.year}
@@ -436,9 +753,7 @@ function CarFormModal({
               />
             </div>
             <div>
-              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">
-                Price/Day ($)
-              </label>
+              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Price/Day ($)</label>
               <input
                 type="number"
                 value={formData.pricePerDay}
@@ -449,9 +764,7 @@ function CarFormModal({
               />
             </div>
             <div>
-              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">
-                Category
-              </label>
+              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Category</label>
               <select
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
@@ -469,9 +782,7 @@ function CarFormModal({
 
           <div className="grid grid-cols-4 gap-4">
             <div>
-              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">
-                Horsepower
-              </label>
+              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Horsepower</label>
               <input
                 type="number"
                 value={formData.horsepower}
@@ -482,9 +793,7 @@ function CarFormModal({
               />
             </div>
             <div>
-              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">
-                0-60 mph
-              </label>
+              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">0-60 mph</label>
               <input
                 type="text"
                 value={formData.acceleration}
@@ -496,9 +805,7 @@ function CarFormModal({
               />
             </div>
             <div>
-              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">
-                Top Speed
-              </label>
+              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Top Speed</label>
               <input
                 type="number"
                 value={formData.topSpeed}
@@ -509,9 +816,7 @@ function CarFormModal({
               />
             </div>
             <div>
-              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">
-                Transmission
-              </label>
+              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Transmission</label>
               <select
                 value={formData.transmission}
                 onChange={(e) => setFormData({ ...formData, transmission: e.target.value })}
@@ -526,9 +831,7 @@ function CarFormModal({
           </div>
 
           <div>
-            <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">
-              Image URL
-            </label>
+            <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Image URL</label>
             <input
               type="url"
               value={formData.imageUrl}

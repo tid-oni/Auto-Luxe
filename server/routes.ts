@@ -180,5 +180,74 @@ export async function registerRoutes(
     res.json({ valid: true });
   });
 
+  // Admin: Get all contact submissions
+  app.get("/api/admin/contacts", requireAdminAuth, async (req, res) => {
+    try {
+      const contacts = await storage.getAllContacts();
+      res.json(contacts);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch contacts" });
+    }
+  });
+
+  // Admin: Update contact status (accept/reject)
+  app.patch("/api/admin/contacts/:id", requireAdminAuth, async (req, res) => {
+    try {
+      const { status, adminResponse } = req.body;
+      const contact = await storage.updateContactStatus(req.params.id, status, adminResponse);
+      if (!contact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      res.json(contact);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update contact" });
+    }
+  });
+
+  // Admin: Get all reservations
+  app.get("/api/admin/reservations", requireAdminAuth, async (req, res) => {
+    try {
+      const reservations = await storage.getAllReservations();
+      res.json(reservations);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch reservations" });
+    }
+  });
+
+  // Admin: Update reservation status (accept/reject)
+  app.patch("/api/admin/reservations/:id", requireAdminAuth, async (req, res) => {
+    try {
+      const { status, adminResponse } = req.body;
+      const reservation = await storage.updateReservationStatus(req.params.id, status, adminResponse);
+      if (!reservation) {
+        return res.status(404).json({ error: "Reservation not found" });
+      }
+      res.json(reservation);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update reservation" });
+    }
+  });
+
+  // Admin: Get rental statistics
+  app.get("/api/admin/stats", requireAdminAuth, async (req, res) => {
+    try {
+      const stats = await storage.getCarRentalStats();
+      const cars = await storage.getAllCars();
+      const reservations = await storage.getAllReservations();
+      const contacts = await storage.getAllContacts();
+      
+      res.json({
+        totalCars: cars.length,
+        totalReservations: reservations.length,
+        pendingReservations: reservations.filter(r => r.status === "pending").length,
+        totalContacts: contacts.length,
+        pendingContacts: contacts.filter(c => c.status === "pending").length,
+        carRentalStats: stats,
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch stats" });
+    }
+  });
+
   return httpServer;
 }
