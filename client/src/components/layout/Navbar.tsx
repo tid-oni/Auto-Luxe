@@ -183,35 +183,27 @@ function MenuDropdown({ onClose }: { onClose: () => void }) {
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="absolute top-16 right-0 bg-white rounded-2xl shadow-2xl overflow-hidden min-w-[280px]"
+      className="absolute top-16 right-0 bg-[#0a0a0f]/90 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden min-w-[280px] border border-white/10"
     >
-      <div className="p-6 space-y-1">
+      <div className="p-4 space-y-2">
         {menuItems.map((item, index) => (
           <motion.button
             key={item.id}
             variants={itemVariants}
             onClick={() => handleNavClick(item.id)}
-            className={`w-full flex items-center justify-between py-3 px-4 rounded-xl transition-all duration-200 group ${
+            className={`w-full flex items-center justify-between py-4 px-6 rounded-full transition-all duration-300 group border ${
               item.active 
-                ? "bg-black text-white" 
-                : "hover:bg-gray-100 text-gray-600 hover:text-black"
+                ? "bg-[#e8f5a3] text-[#0a0a0f] border-[#e8f5a3]" 
+                : "bg-transparent hover:bg-white/5 text-[#e8f5a3] border-[#e8f5a3]/30 hover:border-[#e8f5a3]/60"
             }`}
             data-testid={`nav-link-${item.id}`}
           >
-            <span className="text-sm font-bold tracking-wider">{item.label}</span>
-            <ChevronRight className={`w-4 h-4 transition-transform group-hover:translate-x-1 ${
-              item.active ? "text-white" : "text-gray-400"
+            <span className="text-sm font-bold tracking-[0.2em] uppercase">{item.label}</span>
+            <ChevronRight className={`w-5 h-5 transition-transform group-hover:translate-x-1 ${
+              item.active ? "text-[#0a0a0f]" : "text-[#e8f5a3]/60"
             }`} />
           </motion.button>
         ))}
-      </div>
-      
-      <div className="px-6 pb-6 pt-2 border-t border-gray-100">
-        <div className="flex items-center gap-3 text-xs text-gray-400">
-          <span>© 2024 LUSION.CARS</span>
-          <span>•</span>
-          <span>PREMIUM RENTALS</span>
-        </div>
       </div>
     </motion.div>
   );
