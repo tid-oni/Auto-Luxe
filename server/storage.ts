@@ -92,7 +92,13 @@ export class DatabaseStorage implements IStorage {
       if (status === "accepted") {
         await db.update(cars).set({ available: false }).where(eq(cars.id, reservation.carId));
       } else if (status === "rejected") {
-        await db.update(cars).set({ available: true }).where(eq(cars.id, reservation.carId));
+        const otherAccepted = await db.select()
+          .from(reservations)
+          .where(sql`${reservations.carId} = ${reservation.carId} AND ${reservations.status} = 'accepted' AND ${reservations.id} != ${id}`);
+        
+        if (otherAccepted.length === 0) {
+          await db.update(cars).set({ available: true }).where(eq(cars.id, reservation.carId));
+        }
       }
     }
     
