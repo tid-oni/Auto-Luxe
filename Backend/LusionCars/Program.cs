@@ -13,6 +13,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IContactService, ContactService>();
 builder.Services.AddScoped<ICarService, CarService>();
 builder.Services.AddSingleton<IAdminAuthService, AdminAuthService>();
+builder.Services.AddScoped<IUserAuthService, UserAuthService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

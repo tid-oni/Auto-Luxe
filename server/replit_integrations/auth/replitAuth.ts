@@ -132,8 +132,17 @@ export async function setupAuth(app: Express) {
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
+  const session = req.session as any;
 
-  if (!req.isAuthenticated() || !user.expires_at) {
+  if (session?.userId) {
+    const dbUser = await authStorage.getUser(session.userId);
+    if (dbUser) {
+      (req as any).user = { claims: { sub: dbUser.id }, dbUser };
+      return next();
+    }
+  }
+
+  if (!req.isAuthenticated() || !user?.expires_at) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 

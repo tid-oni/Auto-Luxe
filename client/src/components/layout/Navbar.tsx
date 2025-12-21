@@ -1,18 +1,27 @@
 import { Link } from "wouter";
 import { motion, AnimatePresence, Variants } from "framer-motion";
-import { Minus, ChevronRight, Plus, LogIn, LogOut, User } from "lucide-react";
-import { useState, useEffect } from "react";
+import { ChevronRight, LogOut, User } from "lucide-react";
+import { useState } from "react";
 import Magnetic from "@/components/effects/Magnetic";
 import { useAuth } from "@/hooks/use-auth";
+import AuthModal from "@/components/effects/AuthModal";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const { user, isAuthenticated, isLoading, logout } = useAuth();
+
+  const handleWaveClick = () => {
+    if (isAuthenticated) {
+      logout();
+    } else {
+      setShowAuthModal(true);
+    }
+  };
 
   return (
     <>
       <nav className="fixed top-0 left-0 w-full z-50 px-6 md:px-12 py-8 flex justify-between items-start pointer-events-none mix-blend-difference text-white">
-        {/* Logo */}
         <div className="pointer-events-auto">
           <Magnetic>
             <Link href="/" className="block">
@@ -21,41 +30,60 @@ export default function Navbar() {
           </Magnetic>
         </div>
 
-        {/* Right Actions - Grouped Together */}
         <div className="flex items-center gap-4 pointer-events-auto">
-          {/* User Auth Button */}
-          {!isLoading && (
-            <Magnetic>
-              {isAuthenticated ? (
-                <button 
-                  onClick={() => logout()}
-                  data-testid="button-logout"
-                  className="h-12 px-6 rounded-full bg-primary/20 text-white flex items-center gap-3 hover:scale-105 transition-transform duration-300 shadow-lg cursor-hover border border-primary/30"
-                >
+          <Magnetic>
+            <button 
+              onClick={handleWaveClick}
+              data-testid={isAuthenticated ? "button-logout" : "button-login"}
+              className="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-transform duration-300 cursor-hover shadow-lg group relative overflow-hidden"
+            >
+              {isLoading ? (
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
+                  className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full"
+                />
+              ) : isAuthenticated ? (
+                <>
                   {user?.profileImageUrl ? (
-                    <img src={user.profileImageUrl} alt="" className="w-6 h-6 rounded-full" />
+                    <img src={user.profileImageUrl} alt="" className="w-full h-full rounded-full object-cover" />
                   ) : (
-                    <User className="w-4 h-4" />
+                    <User className="w-5 h-5" />
                   )}
-                  <span className="text-xs font-bold tracking-widest uppercase hidden md:block">
-                    {user?.firstName || "Account"}
-                  </span>
-                  <LogOut className="w-4 h-4" />
-                </button>
+                  <div className="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <LogOut className="w-5 h-5 text-white" />
+                  </div>
+                </>
               ) : (
-                <a
-                  href="/api/login"
-                  data-testid="button-login-nav"
-                  className="h-12 px-6 rounded-full bg-primary text-white flex items-center gap-3 hover:scale-105 transition-transform duration-300 shadow-lg cursor-hover"
+                <motion.svg 
+                  width="24" 
+                  height="24" 
+                  viewBox="0 0 24 24" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  strokeWidth="2" 
+                  className="w-5 h-5"
                 >
-                  <LogIn className="w-4 h-4" />
-                  <span className="text-xs font-bold tracking-widest uppercase">SIGN IN</span>
-                </a>
+                  <motion.path 
+                    d="M2 12 Q8 4 12 12 T22 12"
+                    animate={{ 
+                      d: [
+                        "M2 12 Q8 4 12 12 T22 12",
+                        "M2 12 Q8 20 12 12 T22 12"
+                      ] 
+                    }}
+                    transition={{ 
+                      duration: 1, 
+                      repeat: Infinity, 
+                      repeatType: "reverse",
+                      ease: "easeInOut" 
+                    }}
+                  />
+                </motion.svg>
               )}
-            </Magnetic>
-          )}
+            </button>
+          </Magnetic>
 
-          {/* Let's Talk Button */}
           <Magnetic>
             <button 
               onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
@@ -66,7 +94,6 @@ export default function Navbar() {
             </button>
           </Magnetic>
 
-          {/* Menu Button Container with Dropdown */}
           <div className="relative">
             <Magnetic>
               <button 
@@ -82,7 +109,6 @@ export default function Navbar() {
               </button>
             </Magnetic>
 
-            {/* Dropdown Menu */}
             <AnimatePresence>
               {isOpen && (
                 <MenuDropdown onClose={() => setIsOpen(false)} />
@@ -91,6 +117,12 @@ export default function Navbar() {
           </div>
         </div>
       </nav>
+
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        message="Sign in to unlock premium features"
+      />
     </>
   );
 }
@@ -128,18 +160,20 @@ function MenuDropdown({ onClose }: { onClose: () => void }) {
   };
 
   const itemVariants: Variants = {
-    hidden: { 
-      opacity: 0, 
-      y: -10 
-    },
+    hidden: { opacity: 0, x: 20 },
     visible: { 
       opacity: 1, 
-      y: 0,
-      transition: { 
-        type: "spring",
-        stiffness: 300, 
-        damping: 25
-      }
+      x: 0,
+      transition: { duration: 0.3 }
+    }
+  };
+
+  const handleNavClick = (id: string) => {
+    onClose();
+    if (id === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -149,45 +183,35 @@ function MenuDropdown({ onClose }: { onClose: () => void }) {
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="absolute top-full right-0 mt-4 w-64 bg-transparent z-40 origin-top-right"
+      className="absolute top-16 right-0 bg-white rounded-2xl shadow-2xl overflow-hidden min-w-[280px]"
     >
-      <div className="flex flex-col gap-1.5 p-2 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 shadow-2xl">
-        {menuItems.map((item) => (
-          <motion.a
+      <div className="p-6 space-y-1">
+        {menuItems.map((item, index) => (
+          <motion.button
             key={item.id}
-            href={`#${item.id}`}
             variants={itemVariants}
-            onClick={(e) => {
-              e.preventDefault();
-              onClose();
-              if (item.id === 'home') {
-                 window.scrollTo({ top: 0, behavior: 'smooth' });
-              } else {
-                 document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' });
-              }
-            }}
-            className={`
-              relative flex items-center justify-between px-6 py-4 rounded-xl transition-all duration-300 group overflow-hidden
-              ${item.active ? 'bg-white text-black shadow-lg' : 'bg-black/80 text-white hover:bg-black'}
-            `}
+            onClick={() => handleNavClick(item.id)}
+            className={`w-full flex items-center justify-between py-3 px-4 rounded-xl transition-all duration-200 group ${
+              item.active 
+                ? "bg-black text-white" 
+                : "hover:bg-gray-100 text-gray-600 hover:text-black"
+            }`}
+            data-testid={`nav-link-${item.id}`}
           >
-            {/* Slot Machine Text Effect */}
-            <div className="relative h-5 overflow-hidden font-display font-bold tracking-wider text-sm z-10">
-              <div className="flex flex-col transition-transform duration-300 group-hover:-translate-y-1/2">
-                <span className="h-5 flex items-center">{item.label}</span>
-                <span className="h-5 flex items-center">{item.label}</span>
-              </div>
-            </div>
-            
-            <span className="flex items-center justify-center w-6 h-6 relative z-10">
-              {item.active ? (
-                <ChevronRight className="w-4 h-4" />
-              ) : (
-                <span className="w-1.5 h-1.5 rounded-full bg-white opacity-0 group-hover:opacity-100 transition-opacity" />
-              )}
-            </span>
-          </motion.a>
+            <span className="text-sm font-bold tracking-wider">{item.label}</span>
+            <ChevronRight className={`w-4 h-4 transition-transform group-hover:translate-x-1 ${
+              item.active ? "text-white" : "text-gray-400"
+            }`} />
+          </motion.button>
         ))}
+      </div>
+      
+      <div className="px-6 pb-6 pt-2 border-t border-gray-100">
+        <div className="flex items-center gap-3 text-xs text-gray-400">
+          <span>© 2024 LUSION.CARS</span>
+          <span>•</span>
+          <span>PREMIUM RENTALS</span>
+        </div>
       </div>
     </motion.div>
   );

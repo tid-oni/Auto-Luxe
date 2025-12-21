@@ -18,7 +18,7 @@ A premium luxury exotic car rental website with high-end WebGL effects and anima
 ```
 client/src/components/
 ├── 3d/          # WebGL/Three.js 3D effects
-├── effects/     # Animation effects (Magnetic, RevealText, ParallaxCard)
+├── effects/     # Animation effects (Magnetic, RevealText, ParallaxCard, AuthModal)
 ├── layout/      # Layout components (Navbar, Preloader, CustomCursor)
 ├── sections/    # Page sections (Hero, About, CarShowcase, Contact)
 └── ui/          # UI primitives (button, input, dialog)
@@ -29,6 +29,7 @@ client/src/components/
 - Express.js with TypeScript
 - PostgreSQL with Drizzle ORM
 - Token-based admin authentication
+- Email/password user authentication with bcrypt
 
 ### Backend (C# .NET MVC - Visual Studio)
 - Location: `Backend/LusionCars/`
@@ -47,8 +48,8 @@ client/src/components/
 ### Tables
 - `ContactSubmissions` - Stores contact form submissions
 - `Cars` - Vehicle fleet management
-- `users` - User accounts (Replit Auth)
-- `sessions` - User sessions (Replit Auth)
+- `users` - User accounts with email/password auth
+- `sessions` - User sessions
 - `reservations` - Car reservations linked to users
 
 ## API Endpoints
@@ -58,22 +59,32 @@ client/src/components/
 | GET | /api/cars | No | Get all cars |
 | GET | /api/cars/featured | No | Get featured cars |
 | GET | /api/cars/{id} | No | Get car by ID |
-| POST | /api/cars | Yes | Create car |
-| PUT | /api/cars/{id} | Yes | Update car |
-| DELETE | /api/cars/{id} | Yes | Delete car |
+| POST | /api/cars | Admin | Create car |
+| PUT | /api/cars/{id} | Admin | Update car |
+| DELETE | /api/cars/{id} | Admin | Delete car |
 | POST | /api/admin/login | No | Admin login |
-| POST | /api/admin/logout | Yes | Admin logout |
-| GET | /api/admin/verify | Yes | Verify token |
-| POST | /api/contact | Yes | Submit contact form |
-| GET | /api/auth/user | No | Get current user |
-| GET | /api/login | No | Initiate Replit Auth login |
-| GET | /api/logout | No | Logout current user |
+| POST | /api/admin/logout | Admin | Admin logout |
+| GET | /api/admin/verify | Admin | Verify token |
+| POST | /api/contact | User | Submit contact form |
+| GET | /api/auth/user | User | Get current user |
+| POST | /api/auth/signup | No | Create new account |
+| POST | /api/auth/login | No | Login with email/password |
+| POST | /api/auth/logout | User | Logout current user |
 
 ## Authentication
 
 Two authentication systems:
 - **Admin Auth**: Token-based authentication for the `/admin` panel
-- **User Auth**: Replit Auth (OIDC) for customer login/logout with social providers
+- **User Auth**: Email/password authentication for customers
+  - Sign up with email, password, first name, last name
+  - Login with email and password
+  - Passwords hashed with bcrypt
+  - Session-based authentication
+
+### Wave Button
+The circular wave button in the navbar triggers the auth modal:
+- When logged out: Shows 3D login modal with sign-in/sign-up forms
+- When logged in: Shows user avatar and logs out on click
 
 ## Admin Panel
 
@@ -94,12 +105,9 @@ Access at `/admin` route. Default credentials:
 
 ## Recent Changes
 
+- 2025-12-21: Added email/password authentication with signup/login
+- 2025-12-21: Moved auth trigger to wave button with enhanced 3D effects
+- 2025-12-21: AuthModal now has sign-in and create-account tabs
+- 2025-12-21: Added user authentication to C# backend
+- 2025-12-21: Contact form requires authentication
 - 2025-12-21: Cleaned up and reorganized frontend component structure
-- 2025-12-21: Removed unused UI and 3D components
-- 2025-12-21: Added admin panel with car management to C# backend
-- 2025-12-21: Added token-based authentication
-- 2025-12-21: Added Cars table and CRUD operations
-- 2025-12-21: Integrated Replit Auth (OIDC) for user authentication
-- 2025-12-21: Added 3D login modal (AuthModal) with Lusion-style particle effects
-- 2025-12-21: Updated Contact form to require authentication for reservations
-- 2025-12-21: Added user login/logout buttons to Navbar
