@@ -243,14 +243,21 @@ export async function registerRoutes(
   app.get("/api/admin/stats", requireAdminAuth, async (req, res) => {
     try {
       const stats = await storage.getCarRentalStats();
-      const cars = await storage.getAllCars();
+      const allCars = await storage.getAllCars();
       const reservations = await storage.getAllReservations();
       const contacts = await storage.getAllContacts();
       
+      const activeRentals = reservations.filter(r => r.status === "accepted");
+      const availableCars = allCars.filter(c => c.available !== false);
+      const rentedCars = allCars.filter(c => c.available === false);
+      
       res.json({
-        totalCars: cars.length,
+        totalCars: allCars.length,
+        availableCars: availableCars.length,
+        rentedCars: rentedCars.length,
         totalReservations: reservations.length,
         pendingReservations: reservations.filter(r => r.status === "pending").length,
+        activeRentals: activeRentals.length,
         totalContacts: contacts.length,
         pendingContacts: contacts.filter(c => c.status === "pending").length,
         carRentalStats: stats,

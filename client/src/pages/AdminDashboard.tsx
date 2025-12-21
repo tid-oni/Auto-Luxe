@@ -133,6 +133,7 @@ export default function AdminDashboard() {
       if (res.ok) {
         const updated = await res.json();
         setReservations(reservations.map(r => r.id === id ? updated : r));
+        fetchAllData();
       }
     } catch (error) {
       console.error("Failed to update reservation");
@@ -511,10 +512,10 @@ function StatisticsSection({ stats }: { stats: any }) {
       </motion.div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <StatCard label="Total Cars" value={stats.totalCars} color="primary" />
-        <StatCard label="Total Reservations" value={stats.totalReservations} color="blue" />
+        <StatCard label="Available Cars" value={stats.availableCars ?? stats.totalCars} color="primary" />
+        <StatCard label="Currently Rented" value={stats.rentedCars ?? 0} color="blue" />
         <StatCard label="Pending Reservations" value={stats.pendingReservations} color="yellow" />
-        <StatCard label="Pending Messages" value={stats.pendingContacts} color="purple" />
+        <StatCard label="Active Rentals" value={stats.activeRentals ?? 0} color="green" />
       </div>
 
       <motion.div
@@ -558,6 +559,7 @@ function StatCard({ label, value, color }: { label: string; value: number; color
     blue: "from-blue-500/20 to-blue-500/5 border-blue-500/30",
     yellow: "from-yellow-500/20 to-yellow-500/5 border-yellow-500/30",
     purple: "from-purple-500/20 to-purple-500/5 border-purple-500/30",
+    green: "from-green-500/20 to-green-500/5 border-green-500/30",
   };
 
   return (
@@ -590,15 +592,18 @@ function CarCard({ car, index, onEdit, onDelete }: {
         <img src={car.imageUrl} alt={car.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
         
-        {car.featured && (
-          <span className="absolute top-3 left-3 px-2 py-1 bg-primary text-black text-xs font-bold rounded uppercase">Featured</span>
-        )}
-        
-        <span className={`absolute top-3 right-3 px-2 py-1 text-xs font-bold rounded uppercase ${
-          car.available ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"
-        }`}>
-          {car.available ? "Available" : "Rented"}
-        </span>
+        <div className="absolute top-3 left-3 flex gap-2">
+          {car.featured && (
+            <span className="px-2 py-1 bg-primary text-black text-xs font-bold rounded uppercase">Featured</span>
+          )}
+          <span className={`px-2 py-1 text-xs font-bold rounded uppercase ${
+            car.available !== false 
+              ? "bg-green-500/90 text-white" 
+              : "bg-red-500/90 text-white"
+          }`}>
+            {car.available !== false ? "Available" : "Rented"}
+          </span>
+        </div>
       </div>
 
       <div className="p-5">

@@ -32,7 +32,11 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   async getAllCars(): Promise<Car[]> {
-    return await db.select().from(cars);
+    const result = await db.select().from(cars);
+    return result.map(car => ({
+      ...car,
+      available: car.available ?? true,
+    }));
   }
 
   async getCarById(id: string): Promise<Car | undefined> {
@@ -83,6 +87,15 @@ export class DatabaseStorage implements IStorage {
       updates.adminResponse = adminResponse;
     }
     const [reservation] = await db.update(reservations).set(updates).where(eq(reservations.id, id)).returning();
+    
+    if (reservation) {
+      if (status === "accepted") {
+        await db.update(cars).set({ available: false }).where(eq(cars.id, reservation.carId));
+      } else if (status === "rejected") {
+        await db.update(cars).set({ available: true }).where(eq(cars.id, reservation.carId));
+      }
+    }
+    
     return reservation;
   }
 
