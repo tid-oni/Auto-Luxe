@@ -749,9 +749,12 @@ function CarCard({ car, index, onEdit, onDelete }: {
         <h3 className="text-xl font-display font-bold text-white mb-1">{car.brand} {car.model}</h3>
         <p className="text-white/50 text-sm mb-3">{car.year} • {car.category}</p>
         
-        <div className="flex items-center justify-between text-sm">
+        <div className="flex items-center justify-between text-sm mb-2">
           <span className="text-primary font-bold">${car.pricePerDay.toLocaleString()}/day</span>
           <span className="text-white/40">{car.horsepower} HP</span>
+        </div>
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-white/60">Quantity: <span className="text-white font-bold">{car.quantity || 1}</span></span>
         </div>
 
         <div className="flex gap-2 mt-4 pt-4 border-t border-white/10">
@@ -784,6 +787,7 @@ function CarFormModal({ car, onClose, onSave }: {
     transmission: car?.transmission || "Automatic",
     imageUrl: car?.imageUrl || "",
     category: car?.category || "Supercar",
+    quantity: car?.quantity || 1,
     available: car?.available ?? true,
     featured: car?.featured ?? false,
   });
@@ -884,7 +888,7 @@ function CarFormModal({ car, onClose, onSave }: {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-4 gap-4">
             <div>
               <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Year</label>
               <input
@@ -903,6 +907,18 @@ function CarFormModal({ car, onClose, onSave }: {
                 value={formData.pricePerDay}
                 onChange={(e) => setFormData({ ...formData, pricePerDay: parseInt(e.target.value) })}
                 data-testid="input-car-price"
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-white/60 text-xs uppercase tracking-widest mb-2">Quantity</label>
+              <input
+                type="number"
+                min="1"
+                value={formData.quantity}
+                onChange={(e) => setFormData({ ...formData, quantity: parseInt(e.target.value) || 1 })}
+                data-testid="input-car-quantity"
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white"
                 required
               />

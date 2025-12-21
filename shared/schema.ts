@@ -18,6 +18,7 @@ export const cars = pgTable("cars", {
   transmission: text("transmission").notNull(),
   imageUrl: text("image_url").notNull(),
   category: text("category").notNull(),
+  quantity: integer("quantity").notNull().default(1),
   available: boolean("available").default(true),
   featured: boolean("featured").default(false),
 });
