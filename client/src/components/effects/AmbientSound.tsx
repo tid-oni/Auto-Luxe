@@ -5,105 +5,226 @@ interface AmbientSoundProps {
   enabled?: boolean;
 }
 
-const audioContext = typeof window !== "undefined" ? new (window.AudioContext || (window as any).webkitAudioContext)() : null;
+class AmbientMusicGenerator {
+  private ctx: AudioContext;
+  private masterGain: GainNode;
+  private nodes: AudioNode[] = [];
+  private intervals: number[] = [];
+  private isPlaying = false;
 
-function createAmbientMusic(ctx: AudioContext): { oscillators: OscillatorNode[], gainNode: GainNode } {
-  const oscillators: OscillatorNode[] = [];
-  const masterGain = ctx.createGain();
-  masterGain.gain.setValueAtTime(0, ctx.currentTime);
-  
-  const filter = ctx.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.setValueAtTime(800, ctx.currentTime);
-  filter.Q.setValueAtTime(1, ctx.currentTime);
-  
-  const chords = [
-    { freq: 110, type: "sine" as OscillatorType },
-    { freq: 165, type: "sine" as OscillatorType },
-    { freq: 220, type: "triangle" as OscillatorType },
-    { freq: 277.5, type: "sine" as OscillatorType },
-  ];
-  
-  chords.forEach(({ freq, type }) => {
-    const osc = ctx.createOscillator();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  constructor(ctx: AudioContext) {
+    this.ctx = ctx;
+    this.masterGain = ctx.createGain();
+    this.masterGain.gain.setValueAtTime(0, ctx.currentTime);
+    this.masterGain.connect(ctx.destination);
+  }
+
+  private createReverb(): ConvolverNode {
+    const convolver = this.ctx.createConvolver();
+    const rate = this.ctx.sampleRate;
+    const length = rate * 3;
+    const impulse = this.ctx.createBuffer(2, length, rate);
     
-    const oscGain = ctx.createGain();
-    oscGain.gain.setValueAtTime(0.15, ctx.currentTime);
+    for (let channel = 0; channel < 2; channel++) {
+      const channelData = impulse.getChannelData(channel);
+      for (let i = 0; i < length; i++) {
+        channelData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2);
+      }
+    }
     
-    osc.connect(oscGain);
-    oscGain.connect(filter);
-    osc.start();
-    oscillators.push(osc);
-  });
-  
-  const lfo = ctx.createOscillator();
-  lfo.type = "sine";
-  lfo.frequency.setValueAtTime(0.1, ctx.currentTime);
-  
-  const lfoGain = ctx.createGain();
-  lfoGain.gain.setValueAtTime(50, ctx.currentTime);
-  
-  lfo.connect(lfoGain);
-  lfoGain.connect(filter.frequency);
-  lfo.start();
-  oscillators.push(lfo);
-  
-  filter.connect(masterGain);
-  masterGain.connect(ctx.destination);
-  
-  return { oscillators, gainNode: masterGain };
+    convolver.buffer = impulse;
+    return convolver;
+  }
+
+  private playPadChord(notes: number[], duration: number) {
+    const now = this.ctx.currentTime;
+    
+    notes.forEach((note, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+      
+      osc.type = i === 0 ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(note, now);
+      osc.frequency.setValueAtTime(note * 1.002, now + duration * 0.5);
+      
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(400 + Math.random() * 200, now);
+      filter.Q.setValueAtTime(0.5, now);
+      
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.03 / notes.length, now + 2);
+      gain.gain.setValueAtTime(0.03 / notes.length, now + duration - 2);
+      gain.gain.linearRampToValueAtTime(0, now + duration);
+      
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+      
+      osc.start(now);
+      osc.stop(now + duration);
+      
+      this.nodes.push(osc, gain, filter);
+    });
+  }
+
+  private playArpeggio(baseNote: number) {
+    const now = this.ctx.currentTime;
+    const pattern = [0, 4, 7, 12, 7, 4];
+    const delay = this.ctx.createDelay(1);
+    const delayGain = this.ctx.createGain();
+    
+    delay.delayTime.setValueAtTime(0.3, now);
+    delayGain.gain.setValueAtTime(0.3, now);
+    
+    pattern.forEach((semitone, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      
+      const freq = baseNote * Math.pow(2, semitone / 12);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      
+      const startTime = now + i * 0.4;
+      gain.gain.setValueAtTime(0, startTime);
+      gain.gain.linearRampToValueAtTime(0.015, startTime + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + 1.5);
+      
+      osc.connect(gain);
+      gain.connect(delay);
+      delay.connect(delayGain);
+      delayGain.connect(this.masterGain);
+      gain.connect(this.masterGain);
+      
+      osc.start(startTime);
+      osc.stop(startTime + 2);
+      
+      this.nodes.push(osc, gain);
+    });
+    
+    this.nodes.push(delay, delayGain);
+  }
+
+  private playBellTone(freq: number) {
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    
+    filter.type = "highpass";
+    filter.frequency.setValueAtTime(200, now);
+    
+    gain.gain.setValueAtTime(0.02, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 4);
+    
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    
+    osc.start(now);
+    osc.stop(now + 4);
+    
+    this.nodes.push(osc, gain, filter);
+  }
+
+  start() {
+    if (this.isPlaying) return;
+    this.isPlaying = true;
+
+    const chordProgressions = [
+      [130.81, 164.81, 196.00, 261.63],
+      [146.83, 185.00, 220.00, 293.66],
+      [123.47, 155.56, 185.00, 246.94],
+      [110.00, 138.59, 164.81, 220.00],
+    ];
+
+    let chordIndex = 0;
+    
+    const playNext = () => {
+      if (!this.isPlaying) return;
+      
+      this.playPadChord(chordProgressions[chordIndex], 8);
+      
+      setTimeout(() => {
+        if (this.isPlaying) {
+          this.playArpeggio(chordProgressions[chordIndex][0] * 2);
+        }
+      }, 2000);
+      
+      chordIndex = (chordIndex + 1) % chordProgressions.length;
+    };
+
+    playNext();
+    const chordInterval = window.setInterval(playNext, 8000);
+    this.intervals.push(chordInterval);
+
+    const bellInterval = window.setInterval(() => {
+      if (!this.isPlaying) return;
+      const bellNotes = [523.25, 659.25, 783.99, 1046.50];
+      const note = bellNotes[Math.floor(Math.random() * bellNotes.length)];
+      this.playBellTone(note);
+    }, 3000 + Math.random() * 4000);
+    this.intervals.push(bellInterval);
+
+    this.masterGain.gain.linearRampToValueAtTime(0.15, this.ctx.currentTime + 3);
+  }
+
+  stop() {
+    this.isPlaying = false;
+    this.masterGain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 2);
+    
+    this.intervals.forEach(clearInterval);
+    this.intervals = [];
+  }
+
+  dispose() {
+    this.stop();
+    this.nodes.forEach(node => {
+      try {
+        node.disconnect();
+      } catch (e) {}
+    });
+    this.nodes = [];
+  }
 }
 
 export default function AmbientSound({ enabled = true }: AmbientSoundProps) {
   const [isMuted, setIsMuted] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
-  const oscillatorsRef = useRef<OscillatorNode[]>([]);
-  const gainNodeRef = useRef<GainNode | null>(null);
-  const isInitializedRef = useRef(false);
+  const musicRef = useRef<AmbientMusicGenerator | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
 
   const initAudio = useCallback(() => {
-    if (!audioContext || isInitializedRef.current) return;
+    if (audioContextRef.current) return;
     
-    if (audioContext.state === "suspended") {
-      audioContext.resume();
-    }
-    
-    const { oscillators, gainNode } = createAmbientMusic(audioContext);
-    oscillatorsRef.current = oscillators;
-    gainNodeRef.current = gainNode;
-    isInitializedRef.current = true;
+    audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    musicRef.current = new AmbientMusicGenerator(audioContextRef.current);
   }, []);
 
   const startMusic = useCallback(() => {
-    if (!audioContext) return;
-    
-    if (!isInitializedRef.current) {
+    if (!audioContextRef.current) {
       initAudio();
     }
     
-    if (gainNodeRef.current) {
-      gainNodeRef.current.gain.linearRampToValueAtTime(0.08, audioContext.currentTime + 2);
+    if (audioContextRef.current?.state === "suspended") {
+      audioContextRef.current.resume();
     }
+    
+    musicRef.current?.start();
     setIsPlaying(true);
   }, [initAudio]);
 
   const stopMusic = useCallback(() => {
-    if (!audioContext || !gainNodeRef.current) return;
-    
-    gainNodeRef.current.gain.linearRampToValueAtTime(0, audioContext.currentTime + 1);
+    musicRef.current?.stop();
     setIsPlaying(false);
   }, []);
 
   useEffect(() => {
     return () => {
-      oscillatorsRef.current.forEach((osc) => {
-        try {
-          osc.stop();
-          osc.disconnect();
-        } catch (e) {}
-      });
+      musicRef.current?.dispose();
     };
   }, []);
 
