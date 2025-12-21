@@ -25,7 +25,8 @@ export interface IStorage {
   
   createContact(contact: InsertContact): Promise<ContactSubmission>;
   getAllContacts(): Promise<ContactSubmission[]>;
-  updateContactStatus(id: string, status: string, adminResponse?: string): Promise<ContactSubmission | undefined>;
+  getContactsByUser(userId: string): Promise<ContactSubmission[]>;
+  updateContactStatus(id: string, status?: string, adminResponse?: string): Promise<ContactSubmission | undefined>;
   
   getCarRentalStats(): Promise<{ carId: string; carName: string; count: number }[]>;
 }
@@ -114,10 +115,21 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(contactSubmissions).orderBy(desc(contactSubmissions.createdAt));
   }
 
-  async updateContactStatus(id: string, status: string, adminResponse?: string): Promise<ContactSubmission | undefined> {
-    const updates: { status: string; adminResponse?: string } = { status };
+  async getContactsByUser(userId: string): Promise<ContactSubmission[]> {
+    return await db.select().from(contactSubmissions).where(eq(contactSubmissions.userId, userId)).orderBy(desc(contactSubmissions.createdAt));
+  }
+
+  async updateContactStatus(id: string, status?: string, adminResponse?: string): Promise<ContactSubmission | undefined> {
+    const updates: { status?: string; adminResponse?: string } = {};
+    if (status !== undefined) {
+      updates.status = status;
+    }
     if (adminResponse !== undefined) {
       updates.adminResponse = adminResponse;
+    }
+    if (Object.keys(updates).length === 0) {
+      const [contact] = await db.select().from(contactSubmissions).where(eq(contactSubmissions.id, id));
+      return contact;
     }
     const [contact] = await db.update(contactSubmissions).set(updates).where(eq(contactSubmissions.id, id)).returning();
     return contact;

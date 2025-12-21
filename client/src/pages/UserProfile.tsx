@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
-import { X, Calendar, Car, Clock, CheckCircle, XCircle, AlertCircle } from "lucide-react";
-import type { Reservation, Car as CarType } from "@shared/schema";
+import { X, Calendar, Car, Clock, CheckCircle, XCircle, AlertCircle, MessageSquare } from "lucide-react";
+import type { Reservation, Car as CarType, ContactSubmission } from "@shared/schema";
 
 interface UserProfileModalProps {
   isOpen: boolean;
@@ -12,6 +12,7 @@ interface UserProfileModalProps {
 export default function UserProfileModal({ isOpen, onClose }: UserProfileModalProps) {
   const { user, logout } = useAuth();
   const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [messages, setMessages] = useState<ContactSubmission[]>([]);
   const [cars, setCars] = useState<CarType[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -24,13 +25,17 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [reservationsRes, carsRes] = await Promise.all([
+      const [reservationsRes, carsRes, messagesRes] = await Promise.all([
         fetch("/api/reservations", { credentials: "include" }),
         fetch("/api/cars"),
+        fetch("/api/contact", { credentials: "include" }),
       ]);
       
       if (reservationsRes.ok) {
         setReservations(await reservationsRes.json());
+      }
+      if (messagesRes.ok) {
+        setMessages(await messagesRes.json());
       }
       setCars(await carsRes.json());
     } catch (error) {
@@ -261,6 +266,48 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
                     </motion.div>
                   );
                 })}
+              </div>
+            )}
+
+            {messages.length > 0 && (
+              <div className="mt-8">
+                <div className="flex items-center gap-3 mb-6">
+                  <MessageSquare className="w-5 h-5 text-primary" />
+                  <h3 className="text-xl font-display font-bold text-white">My Messages</h3>
+                </div>
+                
+                <div className="space-y-4">
+                  {messages.map((msg) => (
+                    <motion.div
+                      key={msg.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="bg-white/5 border border-white/10 rounded-2xl p-4"
+                      data-testid={`message-card-${msg.id}`}
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <p className="text-white/50 text-sm">
+                          {msg.createdAt ? new Date(msg.createdAt).toLocaleDateString() : ""}
+                        </p>
+                        <span className={`px-2 py-0.5 text-xs font-bold rounded uppercase ${
+                          msg.status === "pending" ? "bg-yellow-500/20 text-yellow-400" :
+                          msg.status === "accepted" ? "bg-green-500/20 text-green-400" :
+                          "bg-red-500/20 text-red-400"
+                        }`}>
+                          {msg.status}
+                        </span>
+                      </div>
+                      <p className="text-white/80 mb-3">{msg.message}</p>
+                      
+                      {msg.adminResponse && (
+                        <div className="mt-3 p-3 bg-primary/10 border border-primary/20 rounded-lg">
+                          <p className="text-xs text-primary/60 mb-1 uppercase tracking-wider">Admin Reply</p>
+                          <p className="text-white/80">{msg.adminResponse}</p>
+                        </div>
+                      )}
+                    </motion.div>
+                  ))}
+                </div>
               </div>
             )}
 

@@ -139,6 +139,17 @@ export async function registerRoutes(
     }
   });
 
+  // User Protected: Get user's contact messages
+  app.get("/api/contact", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const contacts = await storage.getContactsByUser(userId);
+      res.json(contacts);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch messages" });
+    }
+  });
+
   // User Protected: Submit contact form (requires authentication)
   app.post("/api/contact", isAuthenticated, async (req: any, res) => {
     try {
@@ -210,6 +221,23 @@ export async function registerRoutes(
         return res.status(400).json({ error: error.errors });
       }
       res.status(500).json({ error: "Failed to update contact" });
+    }
+  });
+
+  // Admin: Reply to contact message
+  app.patch("/api/admin/contacts/:id/reply", requireAdminAuth, async (req, res) => {
+    try {
+      const { adminResponse } = req.body;
+      if (!adminResponse || typeof adminResponse !== "string") {
+        return res.status(400).json({ error: "Reply message is required" });
+      }
+      const contact = await storage.updateContactStatus(req.params.id, undefined, adminResponse);
+      if (!contact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      res.json(contact);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to send reply" });
     }
   });
 
