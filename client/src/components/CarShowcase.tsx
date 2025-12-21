@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
 import porscheImg from "@assets/generated_images/white_porsche_911_gt3_side_profile_dark_background.png";
 import ferrariImg from "@assets/generated_images/red_ferrari_f8_tributo_side_profile_dark_background.png";
 import mercedesImg from "@assets/generated_images/silver_mercedes_amg_gt_side_profile_dark_background.png";
@@ -9,59 +10,114 @@ import RevealText from "@/components/RevealText";
 import ParallaxCard from "@/components/ParallaxCard";
 import Magnetic from "@/components/Magnetic";
 import DigitalTunnel from "@/components/3d/DigitalTunnel";
+import type { Car } from "@shared/schema";
 
-const cars = [
+const defaultCars = [
   {
-    id: 1,
+    id: "1",
     name: "PORSCHE 911 GT3",
-    price: "$1,200/day",
-    specs: ["3.2s 0-60", "502 HP", "318 KM/H"],
-    image: porscheImg,
+    brand: "Porsche",
+    model: "911 GT3",
+    pricePerDay: 1200,
+    acceleration: "3.2s",
+    horsepower: 502,
+    topSpeed: 318,
+    imageUrl: porscheImg,
     accent: "border-white/20",
   },
   {
-    id: 2,
+    id: "2",
     name: "FERRARI F8 TRIBUTO",
-    price: "$1,800/day",
-    specs: ["2.9s 0-60", "710 HP", "340 KM/H"],
-    image: ferrariImg,
+    brand: "Ferrari",
+    model: "F8 Tributo",
+    pricePerDay: 1800,
+    acceleration: "2.9s",
+    horsepower: 710,
+    topSpeed: 340,
+    imageUrl: ferrariImg,
     accent: "border-red-500/20",
   },
   {
-    id: 3,
+    id: "3",
     name: "MERCEDES AMG GT",
-    price: "$900/day",
-    specs: ["3.7s 0-60", "523 HP", "312 KM/H"],
-    image: mercedesImg,
+    brand: "Mercedes",
+    model: "AMG GT",
+    pricePerDay: 900,
+    acceleration: "3.7s",
+    horsepower: 523,
+    topSpeed: 312,
+    imageUrl: mercedesImg,
     accent: "border-blue-500/20",
   },
   {
-    id: 4,
+    id: "4",
     name: "AUDI R8 V10",
-    price: "$1,100/day",
-    specs: ["3.1s 0-60", "602 HP", "331 KM/H"],
-    image: audiImg,
+    brand: "Audi",
+    model: "R8 V10",
+    pricePerDay: 1100,
+    acceleration: "3.1s",
+    horsepower: 602,
+    topSpeed: 331,
+    imageUrl: audiImg,
     accent: "border-gray-500/20",
   },
   {
-    id: 5,
+    id: "5",
     name: "MCLAREN 720S",
-    price: "$2,100/day",
-    specs: ["2.8s 0-60", "710 HP", "341 KM/H"],
-    image: mclarenImg,
+    brand: "McLaren",
+    model: "720S",
+    pricePerDay: 2100,
+    acceleration: "2.8s",
+    horsepower: 710,
+    topSpeed: 341,
+    imageUrl: mclarenImg,
     accent: "border-cyan-500/20",
   },
   {
-    id: 6,
+    id: "6",
     name: "LAMBORGHINI HURACAN",
-    price: "$1,500/day",
-    specs: ["2.9s 0-60", "630 HP", "325 KM/H"],
-    image: lamboImg,
+    brand: "Lamborghini",
+    model: "Huracan",
+    pricePerDay: 1500,
+    acceleration: "2.9s",
+    horsepower: 630,
+    topSpeed: 325,
+    imageUrl: lamboImg,
     accent: "border-orange-500/20",
   },
 ];
 
+const accentColors: Record<string, string> = {
+  Porsche: "border-white/20",
+  Ferrari: "border-red-500/20",
+  Mercedes: "border-blue-500/20",
+  Audi: "border-gray-500/20",
+  McLaren: "border-cyan-500/20",
+  Lamborghini: "border-orange-500/20",
+};
+
 export default function CarShowcase() {
+  const [cars, setCars] = useState<any[]>(defaultCars);
+  
+  useEffect(() => {
+    const fetchCars = async () => {
+      try {
+        const res = await fetch("/api/cars");
+        const data: Car[] = await res.json();
+        if (data.length > 0) {
+          const mapped = data.map((car) => ({
+            ...car,
+            name: car.name || `${car.brand} ${car.model}`,
+            accent: accentColors[car.brand] || "border-white/20",
+          }));
+          setCars(mapped);
+        }
+      } catch {
+        // Use default cars on error
+      }
+    };
+    fetchCars();
+  }, []);
   return (
     <section id="fleet" className="py-32 px-4 md:px-12 bg-background relative z-10 overflow-hidden">
       <DigitalTunnel />
@@ -104,7 +160,7 @@ export default function CarShowcase() {
                     <motion.img
                       whileHover={{ scale: 1.05 }}
                       transition={{ duration: 0.6 }}
-                      src={car.image}
+                      src={car.imageUrl}
                       alt={car.name}
                       className="w-full h-full object-cover"
                     />
@@ -115,12 +171,12 @@ export default function CarShowcase() {
               <div className="flex-1 space-y-8">
                 <RevealText text={car.name} className="text-3xl md:text-5xl font-display font-bold" />
                 <div className="flex gap-8 text-sm font-mono text-muted-foreground">
-                  {car.specs.map((spec) => (
-                    <span key={spec} className="border-b border-primary/30 pb-1">{spec}</span>
-                  ))}
+                  <span className="border-b border-primary/30 pb-1">{car.acceleration} 0-60</span>
+                  <span className="border-b border-primary/30 pb-1">{car.horsepower} HP</span>
+                  <span className="border-b border-primary/30 pb-1">{car.topSpeed} KM/H</span>
                 </div>
                 <div className="flex items-center justify-between border-t border-white/10 pt-8">
-                  <span className="text-2xl font-light">{car.price}</span>
+                  <span className="text-2xl font-light">${car.pricePerDay?.toLocaleString()}/day</span>
                   <Magnetic>
                     <button 
                       onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
