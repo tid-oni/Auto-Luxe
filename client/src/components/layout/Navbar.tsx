@@ -36,68 +36,67 @@ export default function Navbar() {
 
         <div className="flex items-center gap-3 pointer-events-auto">
           <Magnetic>
-            <motion.button
-              onClick={toggleLanguage}
-              data-testid="button-language-toggle"
-              aria-label={language === "en" ? "Switch to French" : "Passer en anglais"}
-              className="w-12 h-12 rounded-full bg-white text-black text-xs font-bold flex items-center justify-center hover:scale-110 transition-transform duration-300 cursor-hover shadow-lg"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              {language === "en" ? "FR" : "EN"}
-            </motion.button>
-          </Magnetic>
-
-          <Magnetic>
-            <button 
-              onClick={handleWaveClick}
-              data-testid={isAuthenticated ? "button-profile" : "button-login"}
-              className="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-transform duration-300 cursor-hover shadow-lg group relative overflow-hidden"
-            >
-              {isLoading ? (
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-                  className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full"
-                />
-              ) : isAuthenticated ? (
-                <>
-                  {user?.profileImageUrl ? (
-                    <img src={user.profileImageUrl} alt="" className="w-full h-full rounded-full object-cover" />
-                  ) : (
-                    <span className="text-sm font-bold">
-                      {user?.firstName?.[0] || user?.email?.[0] || "U"}
-                    </span>
-                  )}
-                </>
-              ) : (
-                <motion.svg 
-                  width="24" 
-                  height="24" 
-                  viewBox="0 0 24 24" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  strokeWidth="2" 
-                  className="w-5 h-5"
-                >
-                  <motion.path 
-                    d="M2 12 Q8 4 12 12 T22 12"
-                    animate={{ 
-                      d: [
-                        "M2 12 Q8 4 12 12 T22 12",
-                        "M2 12 Q8 20 12 12 T22 12"
-                      ] 
-                    }}
-                    transition={{ 
-                      duration: 1, 
-                      repeat: Infinity, 
-                      repeatType: "reverse",
-                      ease: "easeInOut" 
-                    }}
+            <div className="relative">
+              <button 
+                onClick={handleWaveClick}
+                data-testid={isAuthenticated ? "button-profile" : "button-login"}
+                className="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-transform duration-300 cursor-hover shadow-lg group relative overflow-hidden"
+              >
+                {isLoading ? (
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
+                    className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full"
                   />
-                </motion.svg>
-              )}
-            </button>
+                ) : isAuthenticated ? (
+                  <>
+                    {user?.profileImageUrl ? (
+                      <img src={user.profileImageUrl} alt="" className="w-full h-full rounded-full object-cover" />
+                    ) : (
+                      <span className="text-sm font-bold">
+                        {user?.firstName?.[0] || user?.email?.[0] || "U"}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <motion.svg 
+                    width="24" 
+                    height="24" 
+                    viewBox="0 0 24 24" 
+                    fill="none" 
+                    stroke="currentColor" 
+                    strokeWidth="2" 
+                    className="w-5 h-5"
+                  >
+                    <motion.path 
+                      d="M2 12 Q8 4 12 12 T22 12"
+                      animate={{ 
+                        d: [
+                          "M2 12 Q8 4 12 12 T22 12",
+                          "M2 12 Q8 20 12 12 T22 12"
+                        ] 
+                      }}
+                      transition={{ 
+                        duration: 1, 
+                        repeat: Infinity, 
+                        repeatType: "reverse",
+                        ease: "easeInOut" 
+                      }}
+                    />
+                  </motion.svg>
+                )}
+              </button>
+              <motion.button
+                onClick={(e) => { e.stopPropagation(); toggleLanguage(); }}
+                data-testid="button-language-toggle"
+                aria-label={language === "en" ? "Switch to French" : "Passer en anglais"}
+                className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-black text-white text-[8px] font-bold flex items-center justify-center hover:scale-110 transition-all duration-300 cursor-hover shadow-md border border-white/20"
+                whileHover={{ scale: 1.2 }}
+                whileTap={{ scale: 0.9 }}
+              >
+                {language === "en" ? "FR" : "EN"}
+              </motion.button>
+            </div>
           </Magnetic>
 
           <Magnetic>
