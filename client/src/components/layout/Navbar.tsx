@@ -6,12 +6,14 @@ import Magnetic from "@/components/effects/Magnetic";
 import { useAuth } from "@/hooks/use-auth";
 import AuthModal from "@/components/effects/AuthModal";
 import UserProfileModal from "@/pages/UserProfile";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const { user, isAuthenticated, isLoading } = useAuth();
+  const { language, toggleLanguage, t } = useLanguage();
 
   const handleWaveClick = () => {
     if (isAuthenticated) {
@@ -32,7 +34,20 @@ export default function Navbar() {
           </Magnetic>
         </div>
 
-        <div className="flex items-center gap-4 pointer-events-auto">
+        <div className="flex items-center gap-3 pointer-events-auto">
+          <Magnetic>
+            <motion.button
+              onClick={toggleLanguage}
+              data-testid="button-language-toggle"
+              aria-label={language === "en" ? "Switch to French" : "Passer en anglais"}
+              className="w-9 h-9 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white text-xs font-bold flex items-center justify-center hover:bg-white/20 transition-all duration-300 cursor-hover"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              {language === "en" ? "FR" : "EN"}
+            </motion.button>
+          </Magnetic>
+
           <Magnetic>
             <button 
               onClick={handleWaveClick}
@@ -90,7 +105,7 @@ export default function Navbar() {
               onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
               className="h-12 px-8 rounded-full bg-[#1a1b1e] text-white flex items-center gap-3 hover:scale-105 transition-transform duration-300 shadow-lg cursor-hover"
             >
-              <span className="text-xs font-bold tracking-widest uppercase">LET'S TALK</span>
+              <span className="text-xs font-bold tracking-widest uppercase">{t.nav.letsTalk}</span>
               <span className="w-1.5 h-1.5 rounded-full bg-white" />
             </button>
           </Magnetic>
@@ -102,7 +117,7 @@ export default function Navbar() {
                 className="h-12 px-8 rounded-full bg-white text-black flex items-center gap-3 hover:scale-105 transition-transform duration-300 shadow-lg cursor-hover z-50 relative"
               >
                 <span className="text-xs font-bold tracking-widest uppercase w-12 text-center">
-                  {isOpen ? "CLOSE" : "MENU"}
+                  {isOpen ? t.nav.close : t.nav.menu}
                 </span>
                 <span className="font-bold text-lg leading-none mb-1">
                   {isOpen ? ":" : "••"}
