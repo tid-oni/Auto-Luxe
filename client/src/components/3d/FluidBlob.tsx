@@ -14,7 +14,7 @@ const vertexShader = `
   
   #define PI 3.14159265359
   
-  //	Simplex 3D Noise 
+  //    Simplex 3D Noise 
   vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x, 289.0);}
   vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
   
@@ -120,11 +120,11 @@ const fragmentShader = `
   varying float vDisplacement;
   
   void main() {
-    // Create gradient based on position and displacement
-    vec3 color1 = vec3(0.6, 0.2, 1.0);  // Purple
-    vec3 color2 = vec3(1.0, 0.3, 0.5);  // Pink
-    vec3 color3 = vec3(0.2, 0.5, 1.0);  // Blue
-    vec3 color4 = vec3(1.0, 0.6, 0.2);  // Orange
+    // Create gradient based on position and displacement - darker colors
+    vec3 color1 = vec3(0.3, 0.05, 0.5);  // Dark Purple
+    vec3 color2 = vec3(0.4, 0.1, 0.3);   // Dark Magenta
+    vec3 color3 = vec3(0.1, 0.2, 0.5);   // Dark Blue
+    vec3 color4 = vec3(0.2, 0.1, 0.4);   // Deep Violet
     
     // Mix colors based on position and time
     float t1 = sin(vPosition.x * 2.0 + uTime) * 0.5 + 0.5;
@@ -135,20 +135,20 @@ const fragmentShader = `
     vec3 mixColor2 = mix(color3, color4, t2);
     vec3 finalColor = mix(mixColor1, mixColor2, t3);
     
-    // Add fresnel effect for edge glow
+    // Add subtle fresnel effect for edge glow
     vec3 viewDirection = normalize(cameraPosition - vPosition);
     float fresnel = pow(1.0 - dot(viewDirection, vNormal), 3.0);
     
-    finalColor += fresnel * vec3(1.0, 1.0, 1.0) * 0.5;
+    finalColor += fresnel * vec3(0.5, 0.3, 0.8) * 0.3;
     
-    // Add displacement-based highlights
-    finalColor += vDisplacement * 0.3;
+    // Subtle displacement-based highlights
+    finalColor += vDisplacement * 0.1;
     
     // Iridescent shimmer
     float shimmer = sin(vUv.x * 20.0 + vUv.y * 20.0 + uTime * 5.0) * 0.1 + 0.9;
     finalColor *= shimmer;
     
-    gl_FragColor = vec4(finalColor, 0.95);
+    gl_FragColor = vec4(finalColor, 0.7);
   }
 `;
 
