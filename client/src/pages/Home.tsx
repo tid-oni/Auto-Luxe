@@ -41,9 +41,9 @@ export default function Home() {
             <VolumetricLight position="right" color="rgba(59, 130, 246, 0.1)" />
             <CarShowcase />
           </div>
-          <Experience />
           <ExperienceQuiz />
           <CarComparison />
+          <Experience />
           <Performance />
           <GlobalReach />
           <About />
