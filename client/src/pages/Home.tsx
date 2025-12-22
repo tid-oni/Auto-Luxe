@@ -15,7 +15,6 @@ import Preloader from "@/components/layout/Preloader";
 import ScrollProgress from "@/components/layout/ScrollProgress";
 import RevealText from "@/components/effects/RevealText";
 import CursorLight from "@/components/effects/CursorLight";
-import AmbientSound from "@/components/effects/AmbientSound";
 import VolumetricLight from "@/components/effects/VolumetricLight";
 import ScrollTunnel from "@/components/effects/ScrollTunnel";
 
@@ -28,7 +27,6 @@ export default function Home() {
         <Preloader />
         <CustomCursor />
         <CursorLight />
-        <AmbientSound />
         <ScrollProgress />
         <Noise />
         <Navbar />
