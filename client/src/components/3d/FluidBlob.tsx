@@ -120,11 +120,11 @@ const fragmentShader = `
   varying float vDisplacement;
   
   void main() {
-    // Create gradient based on position and displacement - darker colors
-    vec3 color1 = vec3(0.3, 0.05, 0.5);  // Dark Purple
-    vec3 color2 = vec3(0.4, 0.1, 0.3);   // Dark Magenta
-    vec3 color3 = vec3(0.1, 0.2, 0.5);   // Dark Blue
-    vec3 color4 = vec3(0.2, 0.1, 0.4);   // Deep Violet
+    // Deep blue/purple gradient matching reference
+    vec3 color1 = vec3(0.0, 0.0, 0.15);   // Very dark blue
+    vec3 color2 = vec3(0.05, 0.0, 0.2);   // Deep purple-blue
+    vec3 color3 = vec3(0.0, 0.02, 0.25);  // Dark blue
+    vec3 color4 = vec3(0.1, 0.0, 0.15);   // Deep violet
     
     // Mix colors based on position and time
     float t1 = sin(vPosition.x * 2.0 + uTime) * 0.5 + 0.5;
@@ -135,20 +135,20 @@ const fragmentShader = `
     vec3 mixColor2 = mix(color3, color4, t2);
     vec3 finalColor = mix(mixColor1, mixColor2, t3);
     
-    // Add subtle fresnel effect for edge glow
+    // Subtle pink/purple accent on edges
     vec3 viewDirection = normalize(cameraPosition - vPosition);
-    float fresnel = pow(1.0 - dot(viewDirection, vNormal), 3.0);
+    float fresnel = pow(1.0 - dot(viewDirection, vNormal), 4.0);
     
-    finalColor += fresnel * vec3(0.5, 0.3, 0.8) * 0.3;
+    finalColor += fresnel * vec3(0.4, 0.1, 0.5) * 0.2;
     
-    // Subtle displacement-based highlights
-    finalColor += vDisplacement * 0.1;
+    // Very subtle displacement highlights
+    finalColor += vDisplacement * 0.02;
     
-    // Iridescent shimmer
-    float shimmer = sin(vUv.x * 20.0 + vUv.y * 20.0 + uTime * 5.0) * 0.1 + 0.9;
+    // Subtle shimmer
+    float shimmer = sin(vUv.x * 20.0 + vUv.y * 20.0 + uTime * 3.0) * 0.05 + 0.95;
     finalColor *= shimmer;
     
-    gl_FragColor = vec4(finalColor, 0.7);
+    gl_FragColor = vec4(finalColor, 0.85);
   }
 `;
 
