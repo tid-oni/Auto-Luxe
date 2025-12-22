@@ -5,6 +5,8 @@ import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/sections/Hero";
 import CarShowcase from "@/components/sections/CarShowcase";
 import Experience from "@/components/sections/Experience";
+import ExperienceQuiz from "@/components/sections/ExperienceQuiz";
+import CarComparison from "@/components/sections/CarComparison";
 import Contact from "@/components/sections/Contact";
 import CustomCursor from "@/components/layout/CustomCursor";
 import MarqueeText from "@/components/effects/MarqueeText";
@@ -40,6 +42,8 @@ export default function Home() {
             <CarShowcase />
           </div>
           <Experience />
+          <ExperienceQuiz />
+          <CarComparison />
           <Performance />
           <GlobalReach />
           <About />
