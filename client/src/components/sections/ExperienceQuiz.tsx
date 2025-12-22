@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { useLanguage } from "@/i18n/LanguageContext";
 import Magnetic from "@/components/effects/Magnetic";
+import FloatingShapes from "@/components/3d/FloatingShapes";
 
 interface Question {
   id: string;
@@ -156,6 +157,7 @@ export default function ExperienceQuiz() {
 
   return (
     <section ref={sectionRef} id="quiz" className="py-32 px-4 md:px-12 bg-black relative overflow-hidden">
+      <FloatingShapes />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-purple-900/5 to-transparent pointer-events-none" />
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-blue-600/10 rounded-full blur-[100px] pointer-events-none" />

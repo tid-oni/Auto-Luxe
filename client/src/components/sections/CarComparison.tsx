@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { useLanguage } from "@/i18n/LanguageContext";
 import Magnetic from "@/components/effects/Magnetic";
+import FloatingShapes from "@/components/3d/FloatingShapes";
 import type { Car } from "@shared/schema";
 
 import porscheImg from "@assets/generated_images/white_porsche_911_gt3_side_profile_dark_background.png";
@@ -97,6 +98,7 @@ export default function CarComparison() {
 
   return (
     <section ref={sectionRef} id="compare" className="py-32 px-4 md:px-12 bg-black relative overflow-hidden">
+      <FloatingShapes />
       <div className="absolute inset-0 bg-gradient-to-t from-transparent via-blue-900/5 to-transparent pointer-events-none" />
       <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-1/3 left-1/4 w-80 h-80 bg-purple-600/10 rounded-full blur-[100px] pointer-events-none" />
